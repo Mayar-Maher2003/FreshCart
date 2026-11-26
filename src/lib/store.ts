@@ -42,9 +42,6 @@ export type ItemChange = {
 
 export type Session = { status: "unknown" } | { status: "guest" } | { status: "user"; name: string };
 
-export const FREE_SHIPPING_THRESHOLD = 500;
-export const SHIPPING_FEE = 50;
-
 type Listener = () => void;
 const EMPTY: never[] = [];
 
@@ -192,17 +189,13 @@ async function reloadAccount() {
 
 /* ------------------------------- Helpers ------------------------------- */
 
+/**
+ * Delivery is free: the orders we create (v1 cash order, card checkout
+ * session) charge no shipping or tax. Keep this in line with checkout.
+ */
 export function cartTotals(items: CartItem[]) {
   const subtotal = items.reduce((sum, item) => sum + unitPrice(item) * item.quantity, 0);
-  const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
-  const shipping = subtotal === 0 || freeShipping ? 0 : SHIPPING_FEE;
-  return {
-    subtotal,
-    shipping,
-    total: subtotal + shipping,
-    freeShipping,
-    remainingForFree: Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal),
-  };
+  return { subtotal, delivery: 0, total: subtotal };
 }
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));

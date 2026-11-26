@@ -20,11 +20,12 @@ Read @AGENTS.md too: this Next.js version has breaking changes, so check
 - **Next.js 16.4** (App Router, Turbopack) with `cacheComponents` + `partialPrefetching` on:
   - Runtime data (`cookies()`, `searchParams`, `usePathname`, `useSearchParams`) must be inside `<Suspense>`.
   - Data caching uses `"use cache"` + `cacheLife()`.
-  - `new Date()` / `Date.now()` during render breaks prerender (Swiper does this, so the hero is in Suspense).
+  - `new Date()` / `Date.now()` during render breaks prerender: in a Client Component it aborts the Suspense boundary (client render, React error #419). Keep time/random/browser-only work in effects. The hero creates Swiper in an effect for this reason (Swiper React reads the time during render).
   - Route protection lives in `src/proxy.ts` (Next 16 renamed middleware to proxy).
   - `error.tsx` gets a `retry` prop.
 - **React 19.3**, **TypeScript**, **Tailwind v4** (configured in CSS, no tailwind.config). Path alias `@/*` → `src/*`.
 - Icons: `lucide-react` only. `swiper` is used only by the home hero.
+- Motion: `lenis` (smooth scroll), `gsap` + ScrollTrigger + `@gsap/react` (reveals, hero parallax), React `<ViewTransition>` (page crossfade, image morph). No config flag needed in 16.4.
 - API: `NEXT_PUBLIC_API_URL=https://ecommerce.routemisr.com/api/v1` in `.env.local`.
 
 ## Folder map
@@ -33,15 +34,20 @@ src/app/globals.css        ALL design tokens (CSS vars → @theme), keyframes
 src/app/layout.tsx         TopBar, Header, Footer, Toaster, <SessionBridge> (in Suspense)
 src/app/(shop)/            home, products (+[id]), categories, brands
 src/app/(auth)/            login, signup, forgot-password (centered Card layout)
-src/app/cart|wishlist|checkout|orders/   checkout + orders are protected placeholders
-src/proxy.ts               cookie check for /checkout, /orders, /account → /login?redirect=
+src/app/cart|wishlist/     guest + account cart and wishlist
+src/app/checkout/          one-page checkout (+ success/); /allorders redirects to success (next.config)
+src/app/orders/            the user's orders (expandable cards)
+src/proxy.ts               cookie check for /checkout, /orders, /account → /login?redirect=; strips ?offers while discounts are off
 src/components/ui/         Button (+buttonStyles), Input, Badge, Card, Container, Skeleton, Dialog
 src/components/            ProductCard, ProductGrid, Price, Stars, SectionHeader, CategoryRow, BrandLogo, Toaster
 src/components/product/    Gallery, QuickView, PurchasePanel, ReviewList, Breadcrumb, Description
 src/components/products/   FilterBar, FilterChip, ActiveFilters, Pagination (/products)
 src/components/cart/       AddToCartButton, WishlistButton, QuantityStepper, CartView, WishlistView
-src/components/auth/       LoginForm, SignupForm, ForgotPasswordForm, FormParts
+src/components/auth/       LoginForm, SignupForm, ForgotPasswordForm, FormParts, RedirectIfLoggedIn
+src/components/checkout/   CheckoutForm (address, payment, summary), CartRefresh
+src/components/orders/     OrderCard
 src/components/layout/     Header, AccountMenu, MobileMenu, NavLinks, SearchForm, CountBadges, SessionBridge/Sync
+src/components/motion/     SmoothScroll (Lenis, anchors, scroll-to-top), Reveal (the only scroll animation), PageTransition
 src/lib/api.ts             public, cached catalog API + apiRequest() (low-level)
 src/lib/types.ts           API response types
 src/lib/productParams.ts   /products URL filters: parseFilters, productsHref, sort/price options
@@ -51,7 +57,12 @@ src/lib/session.ts         httpOnly cookie helpers, getSession() (verifyToken, o
 src/lib/auth-actions.ts    "use server": signIn/signUp/signOut, forgot/verify/reset password
 src/lib/account-actions.ts "use server": server cart/wishlist + syncGuestData
 src/lib/actions.ts         "use server": getProductsByIds (fresh data for cart/wishlist/QuickView)
+src/lib/config.ts          SHOW_DISCOUNTS (store-wide switch, see Key decisions)
+src/lib/orders.ts          server-only: loadCheckout (cart + stock fixes, addresses, phone), getMyOrders
+src/lib/checkout-actions.ts "use server": placeOrder (cash order or card checkout session)
+src/lib/orderFormat.ts     order display helpers (date, payment label, address)
 src/lib/validation.ts      shared form rules (browser + server), normalizePhone, safeRedirect
+src/lib/motion.ts           GSAP setup, Lenis instance, MOTION settings, arrival flag, markMorph (shared image name)
 src/lib/toast.ts, cn.ts (cn + focusRing), format.ts (formatPrice, discountPercent)
 ```
 
@@ -98,8 +109,24 @@ Rules:
   - Wishlist: POST the ids the server doesn't have yet.
   - Each item is retried once. Failed items stay in localStorage and retry on the next load. Out-of-stock or deleted products are reported in the toast, never dropped silently. On success the local copies are cleared.
   - Logging out switches to local mode with an empty cart.
-- **Redirects:** login links pass `?redirect=<path>`, and `safeRedirect()` allows only internal, non-auth paths.
+- **Redirects:** login links pass `?redirect=<path>`, and `safeRedirect()` allows only internal, non-auth paths. Logged-in visitors to /login and /signup go to `?redirect=` or home (`RedirectIfLoggedIn`, verified session).
+- **Prices: the price shown is always the price charged.**
+  - The API charges the full `price` everywhere (cart v1 and v2, cash and card orders). So `SHOW_DISCOUNTS = false` in `src/lib/config.ts`.
+  - The flag drives `isOnSale()` (Price.tsx) and `unitPrice()` (snapshot.ts), the Offers nav link, the "On sale" chip, `?offers` parsing and redirects (proxy + next.config), and the hero's offer slide. The discount code stays; turn the flag on only with a backend that honours `priceAfterDiscount`.
+- **Delivery is free:** cash orders use v1 `POST /orders/:cartId` (tax 0, shipping 0). v2 adds tax 20 + shipping 100: don't use it. Card sessions also charge 0. `cartTotals()` has no shipping rule.
+- **Checkout:**
+  - One page. On load the server caps quantities to stock and removes sold-out lines (notes shown), and the client compares prices with what the cart showed.
+  - `placeOrder` re-reads the cart and refuses if `totalCartPrice` differs from the total the customer saw (`cartChanged` → refresh, form kept).
+  - Card: `POST /orders/checkout-session/:cartId?url=<origin>`. The API always returns to `<origin>/allorders` (→ `/checkout/success?method=card`) and cancels to `<origin>/cart`. The order appears after payment, so the success page looks for a recent card order with a short retry.
+  - `GET /orders/user/:id` is public in the API: only call it with the verified session id (`requireUser`). `GET /users/:id` includes the password hash: pick `phone` only.
 - **Errors:** single-item getters (`getProduct`, `getCategory`, `getBrand`) return `null` for missing or invalid ids, because error classes don't survive a `"use cache"` boundary.
+- **Motion:**
+  - `html.motion` (inline head script) is set only with JS on and no reduced motion; CSS hides `[data-reveal]` only under it, plus a 2.5s CSS failsafe. Reduced motion: no Lenis, no reveals, no morphs.
+  - Use `<Reveal>` (`stagger`, `immediate`) for any new entrance animation. It plays once; state is on the DOM node because Cache Components keeps old routes mounted (hidden by Activity).
+  - Wrap every new `page.tsx` in `<PageTransition>`. /products results use `ProductGrid reveal={false}`.
+  - After a client navigation, on-screen reveals show at once (the crossfade is the arrival animation).
+  - Inner scroll areas need `data-lenis-prevent` (vertical) or `data-lenis-prevent-horizontal` (sideways rows). Dialogs pause Lenis.
+  - Product image morph: `MorphLink` names the clicked `[data-morph]` image `product-hero`; the product page gallery strip has the same name.
 
 ## API quirks (verified with curl)
 - **Page size is capped at 50.** Use `fetchAll()` for full lists (brands 54, subcategories 60, products 56).
@@ -113,8 +140,10 @@ Rules:
   - `POST /cart` adds 1 each call.
   - `PUT /cart/:id {count}` doesn't check stock; we cap it.
   - `GET /cart` returns 404 "No cart exist" before the first add.
-- **The cart ignores discounts:** line `price` is the full price. Logged-in carts therefore show full prices; guests see sale prices. **Decide this before building checkout.**
-- **Test account:** credentials are in `.env.local` as `TEST_EMAIL` / `TEST_PASSWORD` (throwaway; the API can't delete it). Leave its cart and wishlist empty after tests.
+- **Discounts are never charged:** cart line `price` is the full price (v1 and v2). The cart's "after discount" total is for coupons only. See `SHOW_DISCOUNTS`.
+- **Orders:** `POST /orders/:cartId` (v1 cash) and the checkout session both empty the cart. `/v2/orders/checkout-session` doesn't exist. Orders have a short public number `id` (e.g. 11443) besides `_id`.
+- **Addresses:** `GET/POST /addresses {name?, details, phone, city}`, `DELETE /addresses/:id`.
+- **Test account:** credentials are in `.env.local` as `TEST_EMAIL` / `TEST_PASSWORD` (throwaway; the API can't delete it). Leave its cart, wishlist and addresses empty after tests. It has 2 test cash orders (#11443 v1, #11444 v2); don't place more without asking.
 
 ## Status
 Done:
@@ -124,10 +153,7 @@ Done:
 - Product details: gallery, reviews, related products, sticky mobile bar.
 - Quick View and the categories/brands pages.
 - Guest cart and wishlist, then real auth (login, signup, forgot password), sync, and the account menu with logout.
+- Motion: Lenis, reveals, page crossfade, image morph, micro-interactions.
+- Full-price decision (`SHOW_DISCOUNTS`), free delivery, one-page checkout (cash + card), success page, `/orders`, logged-in redirect from /login and /signup.
 
-Next:
-1. **Checkout:** address form + payment through the API's order endpoints. First resolve the discount-price mismatch.
-2. **Orders page** (`/orders`): list past orders.
-3. Optional: redirect logged-in users away from `/login` and `/signup`.
-
-Not covered by tests yet: forgot-password with a real inbox (its success response is unconfirmed), and the client-side store flows, which haven't been tried in a browser.
+Not covered by tests yet: forgot-password with a real inbox (its success response is unconfirmed); a completed Stripe payment end to end (the return to /allorders and the card order appearing); a cash order placed through the UI (the API call itself is verified).

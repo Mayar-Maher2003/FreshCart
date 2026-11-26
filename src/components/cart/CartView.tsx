@@ -15,7 +15,6 @@ import { formatPrice } from "@/lib/format";
 import {
   cartTotals,
   clear,
-  FREE_SHIPPING_THRESHOLD,
   getItems,
   refreshCartData,
   remove,
@@ -29,7 +28,7 @@ import {
 } from "@/lib/store";
 import QuantityStepper from "./QuantityStepper";
 
-/* ------------------------------- Row ------------------------------- */
+/* Row */
 
 function changeNote(change?: ItemChange) {
   if (!change) return null;
@@ -107,8 +106,7 @@ function CartRow({ item, change }: { item: CartItem; change?: ItemChange }) {
 /* ----------------------------- Summary ----------------------------- */
 
 function Summary({ items, onConfirm }: { items: CartItem[]; onConfirm: () => void }) {
-  const { subtotal, shipping, total, freeShipping, remainingForFree } = cartTotals(items);
-  const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const { subtotal, total } = cartTotals(items);
 
   return (
     <Card className="flex flex-col gap-4 p-6">
@@ -120,30 +118,10 @@ function Summary({ items, onConfirm }: { items: CartItem[]; onConfirm: () => voi
           <dd className="font-medium text-text">{formatPrice(subtotal)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-text-muted">Shipping</dt>
-          <dd className={cn("font-medium", freeShipping ? "text-primary" : "text-text")}>
-            {freeShipping ? "Free" : formatPrice(shipping)}
-          </dd>
+          <dt className="text-text-muted">Delivery</dt>
+          <dd className="font-medium text-primary">Free</dd>
         </div>
       </dl>
-
-      {!freeShipping && subtotal > 0 && (
-        <div className="flex flex-col gap-2">
-          <p className="text-xs text-text-muted">
-            Add <span className="font-semibold text-text">{formatPrice(remainingForFree)}</span> more for free shipping
-          </p>
-          <div
-            role="progressbar"
-            aria-label="Progress to free shipping"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress)}
-            className="h-1.5 overflow-hidden rounded-full bg-sage-light"
-          >
-            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-      )}
 
       <div className="flex justify-between border-t border-border pt-4">
         <span className="font-semibold text-text">Total</span>
@@ -151,7 +129,7 @@ function Summary({ items, onConfirm }: { items: CartItem[]; onConfirm: () => voi
       </div>
 
       <Button size="lg" className="w-full" onClick={onConfirm} disabled={items.length === 0}>
-        Confirm order
+        Go to checkout
       </Button>
     </Card>
   );

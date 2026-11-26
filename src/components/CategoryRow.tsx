@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Reveal from "@/components/motion/Reveal";
 import Skeleton from "@/components/ui/Skeleton";
 import { cn, focusRing } from "@/lib/cn";
 import type { Category } from "@/lib/types";
@@ -9,14 +10,14 @@ const row = "-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 l
 /** Round category images that scroll sideways on small screens. */
 export default function CategoryRow({ categories }: { categories: Category[] }) {
   return (
-    <ul className={row}>
+    <Reveal as="ul" stagger className={row} data-lenis-prevent-horizontal>
       {categories.map((c) => (
         <li key={c._id} className="w-24 shrink-0 snap-start lg:w-auto">
           <Link
             href={`/products?category=${c._id}`}
             className={cn("group flex flex-col items-center gap-2 rounded-md p-1 text-center", focusRing)}
           >
-            <span className="relative size-20 overflow-hidden rounded-full border border-border bg-sage-light shadow-sm transition-[box-shadow,transform] group-hover:-translate-y-0.5 group-hover:shadow-md md:size-22">
+            <span className="relative size-20 overflow-hidden rounded-full border border-border bg-sage-light shadow-sm transition-[box-shadow,translate] duration-(--duration-slow) ease-out group-hover:shadow-md motion-safe:group-hover:-translate-y-0.5 md:size-22">
               <Image
                 src={c.image}
                 alt=""
@@ -29,7 +30,7 @@ export default function CategoryRow({ categories }: { categories: Category[] }) 
           </Link>
         </li>
       ))}
-    </ul>
+    </Reveal>
   );
 }
 

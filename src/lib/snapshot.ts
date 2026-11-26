@@ -1,6 +1,7 @@
 // Plain types and helpers shared by server and client code.
 // (store.ts uses React hooks, so Server Components import from here instead.)
 
+import { SHOW_DISCOUNTS } from "./config";
 import type { Product } from "./types";
 
 export type ProductSnapshot = {
@@ -23,10 +24,10 @@ export function toSnapshot(p: Pick<Product, "_id" | "title" | "imageCover" | "pr
   };
 }
 
-/** The price the customer actually pays for one unit. */
+/** The price the customer actually pays for one unit (full price while SHOW_DISCOUNTS is off). */
 export function unitPrice(item: Pick<ProductSnapshot, "price" | "priceAfterDiscount">) {
   const { price, priceAfterDiscount } = item;
-  return priceAfterDiscount !== undefined && priceAfterDiscount < price ? priceAfterDiscount : price;
+  return SHOW_DISCOUNTS && priceAfterDiscount !== undefined && priceAfterDiscount < price ? priceAfterDiscount : price;
 }
 
 

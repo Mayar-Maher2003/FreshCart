@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import BrandLogo from "@/components/BrandLogo";
 import CategoryRow, { CategoryRowSkeleton } from "@/components/CategoryRow";
 import AutoPlaySlider from "@/components/heroSwiper";
+import PageTransition from "@/components/motion/PageTransition";
+import Reveal from "@/components/motion/Reveal";
 import ProductGrid, { ProductGridSkeleton } from "@/components/ProductGrid";
 import SectionHeader from "@/components/SectionHeader";
 import Container from "@/components/ui/Container";
@@ -33,6 +35,7 @@ async function Hero() {
         electronics: link("electronics"),
         beauty: link("beauty-and-health"),
         offers: productsHref({ offers: true }),
+        all: "/products",
       }}
     />
   );
@@ -83,13 +86,18 @@ async function Brands() {
   return (
     <section>
       <SectionHeader title="Popular brands" href="/brands" linkLabel="All brands" />
-      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible">
+      <Reveal
+        as="ul"
+        stagger
+        data-lenis-prevent-horizontal
+        className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible"
+      >
         {brands.map((brand) => (
           <li key={brand._id} className="w-32 shrink-0 snap-start lg:w-auto">
             <BrandLogo brand={brand} />
           </li>
         ))}
-      </ul>
+      </Reveal>
     </section>
   );
 }
@@ -107,10 +115,10 @@ function SectionSkeleton() {
 
 export default function HomePage() {
   return (
-    <>
+    <PageTransition>
       <h1 className="sr-only">FreshCart: shop fashion, electronics, beauty and more</h1>
 
-      {/* Swiper reads the current time while rendering, so it streams in. */}
+      {/* Streams in with the category links; the skeleton keeps the space. */}
       <Suspense
         fallback={
           <Container className="py-6">
@@ -142,6 +150,6 @@ export default function HomePage() {
           <Brands />
         </Suspense>
       </Container>
-    </>
+    </PageTransition>
   );
 }

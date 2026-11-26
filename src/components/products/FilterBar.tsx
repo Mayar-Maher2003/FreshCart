@@ -6,6 +6,7 @@ import { Check, Tag } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import { cn, focusRing } from "@/lib/cn";
+import { SHOW_DISCOUNTS } from "@/lib/config";
 import {
   PRICE_RANGES,
   SORT_OPTIONS,
@@ -105,6 +106,8 @@ export default function FilterBar({ filters, categories, brands }: FilterBarProp
     <div
       role="group"
       aria-label="Filter products"
+      // Sideways chip swipes stay native; vertical wheel still scrolls the page smoothly.
+      data-lenis-prevent-horizontal
       className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
     >
       <FilterChip label={selectedCategory?.name ?? "Category"} active={!!selectedCategory}>
@@ -198,15 +201,17 @@ export default function FilterBar({ filters, categories, brands }: FilterBarProp
         )}
       </FilterChip>
 
-      <Link
-        href={productsHref(filters, { offers: filters.offers ? undefined : true })}
-        scroll={false}
-        aria-current={filters.offers ? "true" : undefined}
-        className={chipClass(!!filters.offers)}
-      >
-        <Tag aria-hidden="true" className="size-4" />
-        On sale
-      </Link>
+      {SHOW_DISCOUNTS && (
+        <Link
+          href={productsHref(filters, { offers: filters.offers ? undefined : true })}
+          scroll={false}
+          aria-current={filters.offers ? "true" : undefined}
+          className={chipClass(!!filters.offers)}
+        >
+          <Tag aria-hidden="true" className="size-4" />
+          On sale
+        </Link>
+      )}
     </div>
   );
 }

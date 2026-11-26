@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { cn, focusRing } from "@/lib/cn";
+import { MORPH_NAME } from "@/lib/motion";
 
 /**
  * Main image strip uses native scroll-snap: swipe on touch, thumbnails on
@@ -21,6 +22,13 @@ export default function Gallery({
   const [active, setActive] = useState(0);
   const [origin, setOrigin] = useState("50% 50%");
   const stripRef = useRef<HTMLDivElement>(null);
+
+  // The product page's main image is where a clicked card image morphs to.
+  // Set (again) on every mount/show: markMorph clears it when leaving, and
+  // a layout effect runs before the view transition captures the new page.
+  useLayoutEffect(() => {
+    if (!compact && stripRef.current) stripRef.current.style.viewTransitionName = MORPH_NAME;
+  }, [compact]);
 
   const goTo = (index: number) => {
     const strip = stripRef.current;
@@ -49,6 +57,8 @@ export default function Gallery({
       <div className="relative">
         <div
           ref={stripRef}
+          data-morph
+          data-lenis-prevent-horizontal
           onScroll={onScroll}
           role="region"
           aria-label={`${title} images`}
@@ -93,7 +103,7 @@ export default function Gallery({
       </div>
 
       {images.length > 1 && (compact ? <ThumbGrid images={images} active={active} goTo={goTo} /> : (
-        <ul className="flex gap-2 overflow-x-auto p-1" aria-label="Choose image">
+        <ul className="flex gap-2 overflow-x-auto p-1" aria-label="Choose image" data-lenis-prevent-horizontal>
           {images.map((src, i) => (
             <li key={src} className="shrink-0">
               <button

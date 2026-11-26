@@ -1,9 +1,11 @@
 import Badge from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
+import { SHOW_DISCOUNTS } from "@/lib/config";
 import { discountPercent, formatPrice } from "@/lib/format";
 
+/** On sale = discounted AND discounts are shown (lib/config). Drives badges and crossed-out prices everywhere. */
 export function isOnSale(price: number, priceAfterDiscount?: number): priceAfterDiscount is number {
-  return priceAfterDiscount !== undefined && priceAfterDiscount < price;
+  return SHOW_DISCOUNTS && priceAfterDiscount !== undefined && priceAfterDiscount < price;
 }
 
 /** Current price, plus old price struck through (and optional badge) when on sale. */

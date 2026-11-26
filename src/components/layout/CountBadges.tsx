@@ -9,13 +9,14 @@ function Badge({ count, unit }: { count: number; unit: string }) {
       <span className="sr-only">
         , {count} {count === 1 ? unit : `${unit}s`}
       </span>
-      {/* key={count} re-mounts the badge so the bump plays on every change */}
+      {/* The pill fades in once; key={count} re-mounts the number so it slides up on every change */}
       <span
-        key={count}
         aria-hidden="true"
-        className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-bump items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-on-primary"
+        className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-fade-in items-center justify-center overflow-hidden rounded-full bg-primary px-1 text-xs font-semibold text-on-primary"
       >
-        {count > 99 ? "99+" : count}
+        <span key={count} className="block animate-count-in">
+          {count > 99 ? "99+" : count}
+        </span>
       </span>
     </>
   );

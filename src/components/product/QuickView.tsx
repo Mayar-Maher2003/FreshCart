@@ -15,6 +15,7 @@ import { cn, focusRing } from "@/lib/cn";
 import { toSnapshot } from "@/lib/snapshot";
 import type { Product } from "@/lib/types";
 import Gallery from "./Gallery";
+import MorphLink from "./MorphLink";
 
 const LOW_STOCK = 10;
 
@@ -35,7 +36,18 @@ function readable(text: string) {
     .join(" · ");
 }
 
-function QuickViewContent({ preview, details, failed }: { preview: QuickViewPreview; details: Details | null; failed: boolean }) {
+function QuickViewContent({
+  preview,
+  details,
+  failed,
+  onLeave,
+}: {
+  preview: QuickViewPreview;
+  details: Details | null;
+  failed: boolean;
+  /** Leaving for the product page: close, so Back returns to the page without the dialog. */
+  onLeave: () => void;
+}) {
   // Fresh data wins once it arrives (price and stock may have changed).
   const product = details?.fresh ?? preview;
   const snapshot = toSnapshot(product);
@@ -128,7 +140,9 @@ function QuickViewContent({ preview, details, failed }: { preview: QuickViewPrev
           </div>
         </div>
 
-        <Link
+        {/* The image in view morphs into the product page gallery */}
+        <MorphLink
+          onClick={onLeave}
           href={href}
           className={cn(
             "inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-primary hover:text-primary-hover",
@@ -137,7 +151,7 @@ function QuickViewContent({ preview, details, failed }: { preview: QuickViewPrev
         >
           View full details
           <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
+        </MorphLink>
       </div>
     </div>
   );
@@ -146,12 +160,13 @@ function QuickViewContent({ preview, details, failed }: { preview: QuickViewPrev
 /** Eye button + Quick View dialog. The dialog is only mounted once opened. */
 export default function QuickView({ preview, className }: { preview: QuickViewPreview; className?: string }) {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // 0 = never opened (dialog not mounted). Bumped on each open to reset the content.
+  const [session, setSession] = useState(0);
   const [details, setDetails] = useState<Details | null>(null);
   const [failed, setFailed] = useState(false);
 
   const openDialog = () => {
-    setMounted(true);
+    setSession((n) => n + 1);
     setOpen(true);
     if (details) return;
     setFailed(false);
@@ -176,7 +191,7 @@ export default function QuickView({ preview, className }: { preview: QuickViewPr
         aria-label="Quick view"
         aria-haspopup="dialog"
         className={cn(
-          "flex items-center justify-center rounded-full bg-surface text-text shadow-sm transition-[color,opacity,transform] hover:text-primary active:scale-95",
+          "flex items-center justify-center rounded-full bg-surface text-text shadow-sm transition-[color,opacity,scale] duration-(--duration-base) ease-out hover:text-primary motion-safe:active:scale-95",
           focusRing,
           className,
         )}
@@ -184,14 +199,21 @@ export default function QuickView({ preview, className }: { preview: QuickViewPr
         <Eye aria-hidden="true" className="size-4.5" />
       </button>
 
-      {mounted && (
+      {session > 0 && (
         <Dialog open={open} onClose={() => setOpen(false)} labelledBy={`quick-view-title-${preview._id}`}
           size="lg"
           sheet
           closeClassName="sm:right-8 sm:top-8"
         >
-          {/* Unmounted when closed, so the quantity starts at 1 on every open */}
-          {open && <QuickViewContent preview={preview} details={details} failed={failed} />}
+          {/* Stays mounted while the dialog animates closed; a new key on each open
+              resets it, so the quantity starts at 1 every time */}
+          <QuickViewContent
+            key={session}
+            preview={preview}
+            details={details}
+            failed={failed}
+            onLeave={() => setOpen(false)}
+          />
         </Dialog>
       )}
     </>

@@ -12,7 +12,7 @@ export default function Card({ interactive = false, className, ...props }: CardP
       className={cn(
         "rounded-lg border border-border bg-surface shadow-sm",
         interactive &&
-          "transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md",
+          "transition-[box-shadow,translate] duration-(--duration-slow) ease-out hover:shadow-md motion-safe:hover:-translate-y-0.5",
         className,
       )}
       {...props}

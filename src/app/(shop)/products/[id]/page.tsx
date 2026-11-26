@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { MessageSquare, RotateCcw, Truck } from "lucide-react";
 import WishlistButton from "@/components/cart/WishlistButton";
 import Breadcrumb from "@/components/product/Breadcrumb";
+import Reveal from "@/components/motion/Reveal";
+import PageTransition from "@/components/motion/PageTransition";
 import Description from "@/components/product/Description";
 import Gallery from "@/components/product/Gallery";
 import PurchasePanel from "@/components/product/PurchasePanel";
@@ -58,7 +60,7 @@ function Reviews({ product }: { product: ProductDetails }) {
   const count = product.ratingsQuantity;
 
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24">
+    <Reveal as="section" id="reviews" aria-labelledby="reviews-title">
       <h2 id="reviews-title" className="mb-6 text-2xl md:text-3xl">
         Reviews
       </h2>
@@ -88,7 +90,7 @@ function Reviews({ product }: { product: ProductDetails }) {
           </div>
         )}
       </div>
-    </section>
+    </Reveal>
   );
 }
 
@@ -121,85 +123,91 @@ export default async function ProductPage({ params }: Props) {
   const snapshot = toSnapshot(product);
 
   return (
-    <Container className="flex flex-col gap-14 pb-28 pt-6 lg:gap-20 lg:pb-12">
-      <div className="flex flex-col gap-6">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: category.name, href: productsHref({ category: category._id }) },
-            ...(sub ? [{ label: sub.name, href: productsHref({ subcategory: sub._id }) }] : []),
-            { label: title },
-          ]}
-        />
+    <PageTransition>
+      <Container className="flex flex-col gap-14 pb-28 pt-6 lg:gap-20 lg:pb-12">
+        <div className="flex flex-col gap-6">
+          <Breadcrumb
+            items={[
+              { label: "Home", href: "/" },
+              { label: category.name, href: productsHref({ category: category._id }) },
+              ...(sub ? [{ label: sub.name, href: productsHref({ subcategory: sub._id }) }] : []),
+              { label: title },
+            ]}
+          />
 
-        <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <Gallery images={images} title={title} />
-          </div>
-
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-3">
-              {brand && (
-                <Link
-                  href={productsHref({ brand: brand._id })}
-                  className={cn("w-fit rounded-sm text-sm font-medium text-text-muted hover:text-primary", focusRing)}
-                >
-                  {brand.name}
-                </Link>
-              )}
-
-              <div className="flex items-start justify-between gap-4">
-                <h1 className="text-3xl md:text-4xl">{title}</h1>
-                <WishlistButton
-                  snapshot={snapshot}
-                  iconClassName="size-5"
-                  className="size-11 shrink-0 border border-border bg-surface hover:bg-sage-light"
-                />
-              </div>
-
-              <a
-                href="#reviews"
-                className={cn("flex w-fit items-center gap-2 rounded-sm text-sm text-text-muted hover:text-primary", focusRing)}
-              >
-                <Stars value={product.ratingsAverage} className="size-4" />
-                <span>
-                  {product.ratingsAverage.toFixed(1)} ({product.ratingsQuantity.toLocaleString("en-US")} reviews)
-                </span>
-              </a>
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              {/* Inside the sticky wrapper, so its transform never affects sticking */}
+              <Reveal immediate>
+                <Gallery images={images} title={title} />
+              </Reveal>
             </div>
 
-            <Price price={price} priceAfterDiscount={priceAfterDiscount} size="xl" showBadge />
+            {/* Info blocks fade up one after another (the mobile sticky bar is skipped) */}
+            <Reveal stagger immediate delay={0.1} className="flex flex-col gap-6">
+              <div className="flex flex-col gap-3">
+                {brand && (
+                  <Link
+                    href={productsHref({ brand: brand._id })}
+                    className={cn("w-fit rounded-sm text-sm font-medium text-text-muted hover:text-primary", focusRing)}
+                  >
+                    {brand.name}
+                  </Link>
+                )}
 
-            <Description text={product.description} />
+                <div className="flex items-start justify-between gap-4">
+                  <h1 className="text-3xl md:text-4xl">{title}</h1>
+                  <WishlistButton
+                    snapshot={snapshot}
+                    iconClassName="size-5"
+                    className="size-11 shrink-0 border border-border bg-surface hover:bg-sage-light"
+                  />
+                </div>
 
-            <PurchasePanel snapshot={snapshot} />
+                <a
+                  href="#reviews"
+                  className={cn("flex w-fit items-center gap-2 rounded-sm text-sm text-text-muted hover:text-primary", focusRing)}
+                >
+                  <Stars value={product.ratingsAverage} className="size-4" />
+                  <span>
+                    {product.ratingsAverage.toFixed(1)} ({product.ratingsQuantity.toLocaleString("en-US")} reviews)
+                  </span>
+                </a>
+              </div>
 
-            <ul className="flex flex-col gap-3 rounded-lg bg-sage-light p-4 text-sm text-text">
-              <li className="flex items-center gap-3">
-                <Truck aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                Free delivery on orders over 500 EGP
-              </li>
-              <li className="flex items-center gap-3">
-                <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                Easy 14-day returns
-              </li>
-            </ul>
+              <Price price={price} priceAfterDiscount={priceAfterDiscount} size="xl" showBadge />
+
+              <Description text={product.description} />
+
+              <PurchasePanel snapshot={snapshot} />
+
+              <ul className="flex flex-col gap-3 rounded-lg bg-sage-light p-4 text-sm text-text">
+                <li className="flex items-center gap-3">
+                  <Truck aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                  Free delivery on every order
+                </li>
+                <li className="flex items-center gap-3">
+                  <RotateCcw aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                  Easy 14-day returns
+                </li>
+              </ul>
+            </Reveal>
           </div>
         </div>
-      </div>
 
-      <Reviews product={product} />
+        <Reviews product={product} />
 
-      <Suspense
-        fallback={
-          <div>
-            <Skeleton className="mb-5 h-8 w-56" />
-            <ProductGridSkeleton count={4} />
-          </div>
-        }
-      >
-        <Related categoryId={category._id} excludeId={_id} />
-      </Suspense>
-    </Container>
+        <Suspense
+          fallback={
+            <div>
+              <Skeleton className="mb-5 h-8 w-56" />
+              <ProductGridSkeleton count={4} />
+            </div>
+          }
+        >
+          <Related categoryId={category._id} excludeId={_id} />
+        </Suspense>
+      </Container>
+    </PageTransition>
   );
 }

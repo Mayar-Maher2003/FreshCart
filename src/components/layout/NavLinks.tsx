@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { cn, focusRing } from "@/lib/cn";
+import { SHOW_DISCOUNTS } from "@/lib/config";
 
 export const navLinks = [
   { label: "Home", href: "/" },
   { label: "Categories", href: "/categories" },
   { label: "Brands", href: "/brands" },
-  { label: "Offers", href: "/products?offers=true" },
+  ...(SHOW_DISCOUNTS ? [{ label: "Offers", href: "/products?offers=true" }] : []),
 ];
 
 type NavLinksProps = {

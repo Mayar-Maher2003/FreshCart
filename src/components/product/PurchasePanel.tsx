@@ -58,8 +58,9 @@ export default function PurchasePanel({ snapshot }: { snapshot: ProductSnapshot 
         </div>
       </div>
 
-      {/* Mobile sticky bar */}
+      {/* Mobile sticky bar. data-reveal-skip: never moved by the info column reveal (it is position: fixed) */}
       <div
+        data-reveal-skip
         inert={!showBar}
         aria-hidden={!showBar}
         className={cn(

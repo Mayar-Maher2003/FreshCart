@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/cn";
+import { getLenis } from "@/lib/motion";
 
 type DialogProps = {
   open: boolean;
@@ -21,24 +22,33 @@ type DialogProps = {
 };
 
 /**
- * Locks page scroll while a dialog is open. The scrollbar's width is added as
- * padding so the page doesn't shift sideways when it disappears.
+ * Locks page scroll while a dialog is open (and pauses smooth scrolling).
+ * The scrollbar's width is added as padding so the page doesn't shift
+ * sideways when it disappears.
  */
 function lockPageScroll() {
   const html = document.documentElement;
   const scrollbar = window.innerWidth - html.clientWidth;
   const prev = { overflow: html.style.overflow, paddingRight: html.style.paddingRight };
+  getLenis()?.stop();
   html.style.overflow = "hidden";
   if (scrollbar > 0) html.style.paddingRight = `${scrollbar}px`;
   return () => {
     html.style.overflow = prev.overflow;
     html.style.paddingRight = prev.paddingRight;
+    getLenis()?.start();
   };
 }
+
+/** Longest close animation + margin; closes anyway if `animationend` never fires. */
+const CLOSE_FALLBACK_MS = 450;
 
 /**
  * Modal built on the native <dialog>: focus trap, Escape, and focus returning
  * to the button that opened it all come for free.
+ * Opens with a soft fade/lift (a slide-up sheet on mobile) and closes with
+ * the reverse: `data-closing` plays the exit animation, then the dialog
+ * really closes.
  */
 export default function Dialog({
   open,
@@ -58,29 +68,80 @@ export default function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+
+    if (open) {
+      delete dialog.dataset.closing; // reopened mid-close
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
+    if (!dialog.open) return;
+
+    // Play the exit animation, then close for real.
+    dialog.dataset.closing = "";
+    const finish = () => {
+      delete dialog.dataset.closing;
+      dialog.close();
+    };
+    const onEnd = (e: AnimationEvent) => {
+      if (e.target === dialog && !e.pseudoElement && e.animationName.endsWith("-out")) finish();
+    };
+    dialog.addEventListener("animationend", onEnd);
+    const timer = setTimeout(finish, CLOSE_FALLBACK_MS);
+    return () => {
+      dialog.removeEventListener("animationend", onEnd);
+      clearTimeout(timer);
+    };
   }, [open]);
 
   useEffect(() => {
     if (open) return lockPageScroll();
   }, [open]);
 
+  // Effects disconnecting (unmount, the route hidden by Cache Components, or
+  // React's dev Strict Mode check right after mount): close the native dialog
+  // so a hidden modal can't keep the page inert. Quietly: this isn't the user
+  // closing it, so the parent's `open` must not change. When effects
+  // reconnect, the effect above re-opens it from `open`.
+  const quietClose = useRef(false);
+  useEffect(() => {
+    const dialog = ref.current;
+    return () => {
+      if (!dialog?.open) return;
+      quietClose.current = true;
+      dialog.close();
+    };
+  }, []);
+
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => {
+        // The native "close" event fires after any close; only report real ones.
+        if (quietClose.current) {
+          quietClose.current = false;
+          return;
+        }
+        onClose();
+      }}
+      // Escape: close through the same animated path as the close button.
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       // Click on the backdrop closes it.
       onClick={(e) => e.target === e.currentTarget && onClose()}
       aria-labelledby={title ? titleId : labelledBy}
       aria-describedby={description ? descId : undefined}
+      // Inner scrolling stays native while smooth scrolling is paused.
+      data-lenis-prevent
       className={cn(
         "overflow-y-auto overscroll-contain bg-surface p-0 text-text shadow-lg backdrop:bg-text/40",
+        "backdrop:animate-fade-in data-closing:backdrop:animate-fade-out",
         size === "lg" ? "sm:max-w-[880px]" : "sm:max-w-md",
         sheet
           ? // Mobile: full-width sheet pinned to the bottom. sm+: centered.
-            "mx-0 mb-0 mt-auto max-h-[90dvh] w-full max-w-none animate-sheet-in rounded-t-xl sm:m-auto sm:w-[90vw] sm:animate-toast-in sm:rounded-xl"
-          : "m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md animate-toast-in rounded-xl",
+            "mx-0 mb-0 mt-auto max-h-[90dvh] w-full max-w-none animate-sheet-in rounded-t-xl data-closing:animate-sheet-out sm:m-auto sm:w-[90vw] sm:animate-dialog-in sm:rounded-xl sm:data-closing:animate-dialog-out"
+          : "m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md animate-dialog-in rounded-xl data-closing:animate-dialog-out",
       )}
     >
       <div className={cn("relative flex flex-col gap-2", title && "p-6 sm:p-8")}>

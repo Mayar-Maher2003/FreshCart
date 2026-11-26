@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import WishlistButton from "@/components/cart/WishlistButton";
 import Price, { isOnSale } from "@/components/Price";
+import MorphLink from "@/components/product/MorphLink";
 import QuickView from "@/components/product/QuickView";
 import Stars from "@/components/Stars";
 import Badge from "@/components/ui/Badge";
@@ -38,9 +38,11 @@ export default function ProductCard({ product, priority = false, actions }: Prod
   return (
     <Card
       interactive
+      data-morph-scope
       className="group relative flex h-full flex-col overflow-hidden has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-background"
     >
-      <div className="relative aspect-square overflow-hidden bg-sage-light">
+      {/* data-morph: this image morphs into the product page gallery (MorphLink) */}
+      <div data-morph className="relative aspect-square overflow-hidden bg-sage-light">
         <Image
           src={imageCover}
           alt=""
@@ -79,9 +81,9 @@ export default function ProductCard({ product, priority = false, actions }: Prod
 
         <h3 className="font-sans text-sm font-medium leading-snug">
           {/* Stretched link: the whole card opens the product */}
-          <Link href={`/products/${_id}`} className="line-clamp-2 outline-none after:absolute after:inset-0 hover:text-primary">
+          <MorphLink href={`/products/${_id}`} className="line-clamp-2 outline-none after:absolute after:inset-0 hover:text-primary">
             {title}
-          </Link>
+          </MorphLink>
         </h3>
 
         <Rating value={product.ratingsAverage} count={product.ratingsQuantity} />

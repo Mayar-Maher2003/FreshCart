@@ -43,6 +43,17 @@ export function validateLogin(v: LoginValues): FieldErrors {
   return clean({ email: rules.email(v.email), password: rules.loginPassword(v.password) });
 }
 
+export type AddressValues = { city: string; details: string; phone: string };
+
+/** Delivery address for checkout. */
+export function validateAddress(v: AddressValues): FieldErrors {
+  return clean({
+    city: v.city.trim().length >= 2 ? undefined : "Please enter your city.",
+    details: v.details.trim().length >= 5 ? undefined : "Please add the street, building and apartment.",
+    phone: rules.phone(v.phone),
+  });
+}
+
 function clean(errors: FieldErrors): FieldErrors {
   return Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg)) as FieldErrors;
 }

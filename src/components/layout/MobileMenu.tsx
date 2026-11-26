@@ -6,6 +6,7 @@ import { Heart, LogOut, Menu, Package, User, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn, focusRing } from "@/lib/cn";
 import { logOut, useSession } from "@/lib/store";
+import { getLenis } from "@/lib/motion";
 import { PROTECTED_PATHS } from "./AccountMenu";
 import NavLinks from "./NavLinks";
 
@@ -43,11 +44,13 @@ export default function MobileMenu() {
 
     document.addEventListener("keydown", onKeyDown);
     document.body.style.overflow = "hidden";
+    getLenis()?.stop();
     closeButtonRef.current?.focus();
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
+      getLenis()?.start();
       menuButton?.focus();
     };
   }, [open]);
@@ -70,7 +73,7 @@ export default function MobileMenu() {
         onClick={close}
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-50 bg-text/40 transition-opacity duration-(--duration-slow) lg:hidden",
+          "fixed inset-0 z-50 bg-text/40 transition-opacity duration-(--duration-slow) ease-out lg:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -78,12 +81,13 @@ export default function MobileMenu() {
       <div
         id="mobile-menu"
         role="dialog"
+        data-lenis-prevent
         aria-modal="true"
         aria-label="Menu"
         inert={!open}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-surface shadow-lg transition-transform duration-(--duration-slow) lg:hidden",
-          open ? "translate-x-0" : "-translate-x-full",
+          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-surface shadow-lg transition-[translate,opacity] duration-(--duration-slow) ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:hidden",
+          open ? "translate-x-0 opacity-100" : "-translate-x-full opacity-0",
         )}
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-3">

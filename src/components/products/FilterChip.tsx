@@ -96,6 +96,8 @@ export default function FilterChip({ label, active = false, children }: FilterCh
         <div
           ref={panelRef}
           id={panelId}
+          // Long option lists scroll natively, not the page.
+          data-lenis-prevent
           style={{ top: pos.top, left: pos.left }}
           className="fixed z-30 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-surface p-2 shadow-lg"
         >

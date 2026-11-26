@@ -39,7 +39,11 @@ function IconLink({
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface">
+    // Named so it stays still while pages crossfade (globals.css); measured for anchor offsets.
+    <header
+      data-site-header
+      className="sticky top-0 z-40 border-b border-border bg-surface [view-transition-name:site-header]"
+    >
       <Container className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
         <Logo />
 

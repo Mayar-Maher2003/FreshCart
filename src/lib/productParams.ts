@@ -1,6 +1,7 @@
 // /products filter state lives in the URL. This file parses it and builds links,
 // so the page, filter chips and pagination all agree on one format.
 
+import { SHOW_DISCOUNTS } from "./config";
 import type { ProductSort } from "./types";
 
 export type ProductFilters = {
@@ -54,7 +55,8 @@ export function parseFilters(params: SearchParams): ProductFilters {
     minPrice: toNumber(first(params.minPrice)),
     maxPrice: toNumber(first(params.maxPrice)),
     sort: SORT_OPTIONS.some((o) => o.value === sort) ? (sort as ProductSort) : undefined,
-    offers: first(params.offers) === "true" || undefined,
+    // Ignored while sale prices are hidden (the proxy also redirects ?offers away).
+    offers: (SHOW_DISCOUNTS && first(params.offers) === "true") || undefined,
     page: page && page >= 1 ? Math.floor(page) : undefined,
   };
 }

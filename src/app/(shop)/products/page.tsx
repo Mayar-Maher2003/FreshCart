@@ -18,6 +18,7 @@ import {
   type ProductFilters,
   type SearchParams,
 } from "@/lib/productParams";
+import PageTransition from "@/components/motion/PageTransition";
 
 export const metadata: Metadata = { title: "Shop" };
 
@@ -63,7 +64,7 @@ async function Results({ filters }: { filters: ProductFilters }) {
       <p className="text-sm text-text-muted" aria-live="polite">
         {results.toLocaleString("en-US")} {results === 1 ? "product" : "products"}
       </p>
-      <ProductGrid products={data} priority />
+      <ProductGrid products={data} priority reveal={false} />
       <Pagination filters={filters} current={page} total={metadata.numberOfPages} />
     </div>
   );
@@ -140,10 +141,12 @@ function PageSkeleton() {
 
 export default function ProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return (
-    <Container className="flex flex-col gap-6 py-8">
-      <Suspense fallback={<PageSkeleton />}>
-        <ProductsView searchParams={searchParams} />
-      </Suspense>
-    </Container>
+    <PageTransition>
+      <Container className="flex flex-col gap-6 py-8">
+        <Suspense fallback={<PageSkeleton />}>
+          <ProductsView searchParams={searchParams} />
+        </Suspense>
+      </Container>
+    </PageTransition>
   );
 }

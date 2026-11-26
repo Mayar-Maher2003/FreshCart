@@ -107,3 +107,45 @@ export type ProductQuery = {
   limit?: number;
   keyword?: string;
 };
+
+/* ------------------------------ Account ------------------------------ */
+// Shapes verified with curl (Nov 2026).
+
+export type Address = { _id: string; name?: string; details: string; phone: string; city: string };
+
+/** GET /cart: `product` is populated (null if the product was deleted). */
+export type ApiCartLine = {
+  _id: string;
+  count: number;
+  /** What the API charges per unit (always the full price). */
+  price: number;
+  product: { _id: string; title: string; imageCover: string; quantity?: number } | null;
+};
+export type ApiCart = {
+  cartId?: string;
+  numOfCartItems: number;
+  data: { _id: string; products: ApiCartLine[]; totalCartPrice: number };
+};
+
+export type OrderItem = {
+  _id: string;
+  count: number;
+  price: number;
+  product: { _id: string; title: string; imageCover: string } | null;
+};
+
+export type Order = {
+  _id: string;
+  /** Short public order number, e.g. 11443. */
+  id: number;
+  shippingAddress?: { details?: string; phone?: string; city?: string };
+  taxPrice: number;
+  shippingPrice: number;
+  totalOrderPrice: number;
+  paymentMethodType: "cash" | "card";
+  isPaid: boolean;
+  isDelivered: boolean;
+  paidAt?: string;
+  createdAt: string;
+  cartItems: OrderItem[];
+};

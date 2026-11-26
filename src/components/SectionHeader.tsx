@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import Reveal from "@/components/motion/Reveal";
 import { cn, focusRing } from "@/lib/cn";
 
 export default function SectionHeader({
@@ -12,7 +13,8 @@ export default function SectionHeader({
   linkLabel?: string;
 }) {
   return (
-    <div className="mb-5 flex items-end justify-between gap-4">
+    // Title, then the link, fade up as the section scrolls in.
+    <Reveal stagger className="mb-5 flex items-end justify-between gap-4">
       <h2 className="text-2xl md:text-3xl">{title}</h2>
       {href && (
         <Link
@@ -26,6 +28,6 @@ export default function SectionHeader({
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       )}
-    </div>
+    </Reveal>
   );
 }

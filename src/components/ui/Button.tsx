@@ -29,8 +29,8 @@ export function buttonStyles({
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
   return cn(
     "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium",
-    "transition-[color,background-color,border-color,transform] duration-(--duration-fast)",
-    "active:scale-98 disabled:pointer-events-none disabled:opacity-50",
+    "transition-[color,background-color,border-color,scale] duration-(--duration-base) ease-out",
+    "motion-safe:active:scale-98 disabled:pointer-events-none disabled:opacity-50",
     focusRing,
     variants[variant],
     sizes[size],

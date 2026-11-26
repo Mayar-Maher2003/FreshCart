@@ -2,6 +2,7 @@
 // client JS never sees it. Import from Server Components / Server Actions only.
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { apiRequest, ApiError } from "./api";
 
@@ -64,6 +65,16 @@ function nameFromToken(token: string): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The verified user for an account page, or a redirect to /login?redirect=path.
+ * `id` is "" when the API couldn't be reached (verifyToken failed for a network reason).
+ */
+export async function requireUser(path: string): Promise<SessionUser> {
+  const session = await getSession();
+  if (typeof session !== "object") redirect(`/login?redirect=${encodeURIComponent(path)}`);
+  return session;
 }
 
 /** Token for an authenticated call, or a 401 ApiError. */

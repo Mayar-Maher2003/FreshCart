@@ -1,0 +1,47 @@
+import Badge from "@/components/ui/Badge";
+import { cn } from "@/lib/cn";
+import { discountPercent, formatPrice } from "@/lib/format";
+
+export function isOnSale(price: number, priceAfterDiscount?: number): priceAfterDiscount is number {
+  return priceAfterDiscount !== undefined && priceAfterDiscount < price;
+}
+
+/** Current price, plus old price struck through (and optional badge) when on sale. */
+export default function Price({
+  price,
+  priceAfterDiscount,
+  size = "md",
+  showBadge = false,
+  className,
+}: {
+  price: number;
+  priceAfterDiscount?: number;
+  /** md: cards · lg: Quick View · xl: product page */
+  size?: "md" | "lg" | "xl";
+  showBadge?: boolean;
+  className?: string;
+}) {
+  const onSale = isOnSale(price, priceAfterDiscount);
+  const current = cn("font-semibold text-text", { md: "text-base", lg: "text-2xl", xl: "text-3xl" }[size]);
+  const old = cn("text-text-muted", size === "md" ? "text-xs" : "text-base");
+
+  return (
+    <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", className)}>
+      {onSale ? (
+        <>
+          <span className={current}>
+            <span className="sr-only">Sale price </span>
+            {formatPrice(priceAfterDiscount)}
+          </span>
+          <s className={old}>
+            <span className="sr-only">Original price </span>
+            {formatPrice(price)}
+          </s>
+          {showBadge && <Badge variant="danger">-{discountPercent(price, priceAfterDiscount)}%</Badge>}
+        </>
+      ) : (
+        <span className={current}>{formatPrice(price)}</span>
+      )}
+    </div>
+  );
+}

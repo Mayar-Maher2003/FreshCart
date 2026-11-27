@@ -50,9 +50,9 @@ function CartRow({ item, change }: { item: CartItem; change?: ItemChange }) {
         href={href}
         tabIndex={-1}
         aria-hidden="true"
-        className={cn("relative size-20 shrink-0 overflow-hidden rounded-md bg-sage-light sm:size-24", unavailable && "opacity-50")}
+        className={cn("relative size-20 shrink-0 overflow-hidden rounded-md warm-glass sm:size-24", unavailable && "opacity-50")}
       >
-        <Image src={item.image} alt="" fill sizes="96px" className="object-contain p-2 mix-blend-multiply" />
+        <Image src={item.image} alt="" fill sizes="96px" className="product-tone object-contain p-2 mix-blend-multiply" />
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">

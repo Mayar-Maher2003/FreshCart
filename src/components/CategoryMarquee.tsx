@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { getCategoryImage } from "@/lib/categoryImages";
 import { cn, focusRing } from "@/lib/cn";
 import { gsap, useReducedMotion } from "@/lib/motion";
+import ScrollRow, { ScrollArrow } from "@/components/ui/ScrollRow";
 import type { Category } from "@/lib/types";
 
 const SPEED = 30; // px per second, right → left
@@ -12,31 +14,36 @@ const DRAG_THRESHOLD = 6; // px before a press becomes a drag (and the click is 
 const TOUCH_RESUME_MS = 1500;
 const COPIES = 3; // one real list + two copies, always wider than the screen
 const EDGE = 56; // px kept clear of the faded edges when an item gets focus
+const STEP = 0.85; // share of the visible width one arrow click moves
 
 const list = "flex shrink-0 gap-4 md:gap-6";
 
 function Items({ categories }: { categories: Category[] }) {
-  return categories.map((c) => (
-    <li key={c._id} className="w-24 shrink-0 md:w-28">
-      <Link
-        href={`/products?category=${c._id}`}
-        draggable={false}
-        className={cn("group flex flex-col items-center gap-2 rounded-md p-1 text-center", focusRing)}
-      >
-        <span className="relative size-20 overflow-hidden rounded-full border border-border bg-sage-light shadow-sm transition-[box-shadow,translate] duration-(--duration-slow) ease-out group-hover:shadow-md motion-safe:group-hover:-translate-y-0.5 md:size-22">
-          <Image
-            src={c.image}
-            alt=""
-            fill
-            sizes="88px"
-            draggable={false}
-            className="object-cover transition-transform duration-(--duration-slow) group-hover:scale-105"
-          />
-        </span>
-        <span className="text-sm font-medium leading-tight text-text group-hover:text-primary">{c.name}</span>
-      </Link>
-    </li>
-  ));
+  return categories.map((c) => {
+    const image = getCategoryImage(c);
+    return (
+      <li key={c._id} className="w-24 shrink-0 md:w-28">
+        <Link
+          href={`/products?category=${c._id}`}
+          draggable={false}
+          className={cn("group flex flex-col items-center gap-2 rounded-md p-1 text-center", focusRing)}
+        >
+          <span className="relative size-20 overflow-hidden rounded-full border border-glass-border warm-glass shadow-sm transition-[box-shadow,translate] duration-(--duration-slow) ease-out group-hover:shadow-md motion-safe:group-hover:-translate-y-0.5 md:size-22">
+            <Image
+              src={image.src}
+              alt=""
+              fill
+              sizes="88px"
+              draggable={false}
+              style={{ objectPosition: image.focus }}
+              className="object-cover transition-transform duration-(--duration-slow) group-hover:scale-105"
+            />
+          </span>
+          <span className="text-sm font-medium leading-tight text-text group-hover:text-primary">{c.name}</span>
+        </Link>
+      </li>
+    );
+  });
 }
 
 /**
@@ -50,6 +57,8 @@ export default function CategoryMarquee({ categories }: { categories: Category[]
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const firstRef = useRef<HTMLUListElement>(null);
+  // Set by the effect: moves the loop by about one visible width (arrow buttons).
+  const nudgeRef = useRef<(dir: -1 | 1) => void>(() => {});
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -169,6 +178,27 @@ export default function CategoryMarquee({ categories }: { categories: Category[]
       if (!viewport.contains(e.relatedTarget as Node | null)) focused = false;
     };
 
+    // Arrows: pause, glide one visible width (wrapping like the loop), then
+    // carry on after the same short pause as after a touch.
+    nudgeRef.current = (dir) => {
+      tween?.kill();
+      holdTouch();
+      const proxy = { x: pos.x };
+      tween = gsap.to(proxy, {
+        x: pos.x - dir * viewport.clientWidth * STEP,
+        duration: 0.6,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          pos.x = wrap(proxy.x);
+          render();
+        },
+        onComplete: () => {
+          tween = null;
+          releaseTouch();
+        },
+      });
+    };
+
     measure();
     const resize = new ResizeObserver(() => {
       measure();
@@ -208,23 +238,29 @@ export default function CategoryMarquee({ categories }: { categories: Category[]
       viewport.removeEventListener("focusin", onFocusIn);
       viewport.removeEventListener("focusout", onFocusOut);
       track.style.transform = "";
+      nudgeRef.current = () => {};
     };
   }, [reduced]);
 
   if (reduced) {
     return (
-      <ul className={cn(list, "-mx-4 snap-x overflow-x-auto px-4 py-2 sm:mx-0 sm:px-0 [&>li]:snap-start")} data-lenis-prevent-horizontal>
-        <Items categories={categories} />
-      </ul>
+      <ScrollRow className="-mx-4 sm:mx-0" label="categories">
+        <ul data-scroll-row className={cn(list, "snap-x scroll-px-4 overflow-x-auto px-4 py-2 scrollbar-none sm:scroll-px-0 sm:px-0 [&>li]:snap-start")} data-lenis-prevent-horizontal>
+          <Items categories={categories} />
+        </ul>
+      </ScrollRow>
     );
   }
 
   return (
+    // The arrows sit outside the draggable viewport, so a click is never a drag.
+    <div className="relative -mx-4 sm:mx-0">
     <div
       ref={viewportRef}
+      id="category-marquee"
       data-lenis-prevent-horizontal
       // overflow clip (not hidden): focus can't scroll it natively, so only the transform moves it.
-      className="-mx-4 touch-pan-y select-none overflow-x-clip py-2 sm:mx-0 [mask-image:linear-gradient(to_right,transparent,var(--text)_3rem,var(--text)_calc(100%-3rem),transparent)]"
+      className="touch-pan-y select-none overflow-x-clip py-2 [mask-image:linear-gradient(to_right,transparent,var(--text)_3rem,var(--text)_calc(100%-3rem),transparent)]"
     >
       <div ref={trackRef} className="flex w-max gap-4 will-change-transform md:gap-6">
         {Array.from({ length: COPIES }, (_, i) => (
@@ -239,6 +275,10 @@ export default function CategoryMarquee({ categories }: { categories: Category[]
           </ul>
         ))}
       </div>
+    </div>
+    {/* The loop has no ends, so both arrows always show. */}
+    <ScrollArrow dir={-1} controls="category-marquee" label="categories" onClick={() => nudgeRef.current(-1)} />
+    <ScrollArrow dir={1} controls="category-marquee" label="categories" onClick={() => nudgeRef.current(1)} />
     </div>
   );
 }

@@ -11,8 +11,8 @@ const PREVIEW = 3;
 
 function Thumb({ src, className }: { src: string; className?: string }) {
   return (
-    <span className={cn("relative block shrink-0 overflow-hidden rounded-md border border-surface bg-sage-light", className)}>
-      <Image src={src} alt="" fill sizes="64px" className="object-contain p-1 mix-blend-multiply" />
+    <span className={cn("relative block shrink-0 overflow-hidden rounded-md border border-surface warm-glass", className)}>
+      <Image src={src} alt="" fill sizes="64px" className="product-tone object-contain p-1 mix-blend-multiply" />
     </span>
   );
 }
@@ -77,7 +77,7 @@ export default function OrderCard({ order }: { order: Order }) {
               {item.product ? (
                 <Thumb src={item.product.imageCover} className="size-14" />
               ) : (
-                <span className="size-14 shrink-0 rounded-md bg-sage-light" />
+                <span className="size-14 shrink-0 rounded-md warm-glass" />
               )}
               <div className="flex min-w-0 flex-1 flex-col">
                 {item.product ? (

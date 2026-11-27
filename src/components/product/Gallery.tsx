@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { cn, focusRing } from "@/lib/cn";
+import ScrollRow from "@/components/ui/ScrollRow";
 import { MORPH_NAME } from "@/lib/motion";
 
 /**
@@ -54,9 +55,11 @@ export default function Gallery({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative">
+      {/* Arrows step one image (no edge fade on photos). */}
+      <ScrollRow fade={false} label="images">
         <div
           ref={stripRef}
+          data-scroll-row
           data-morph
           data-lenis-prevent-horizontal
           onScroll={onScroll}
@@ -64,9 +67,11 @@ export default function Gallery({
           aria-label={`${title} images`}
           tabIndex={0}
           className={cn(
-            "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain bg-sage-light",
-            compact ? "rounded-lg" : "rounded-xl",
-            "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain",
+            // Product page: the strip is the warm-glass surface. Quick View (compact):
+            // the dialog's warm-glass panel is the surface, so no box inside a box.
+            compact ? "rounded-lg" : "warm-glass rounded-xl",
+            "scrollbar-none",
             focusRing,
           )}
         >
@@ -83,9 +88,13 @@ export default function Gallery({
                 priority={i === 0}
                 sizes={compact ? "(min-width: 640px) 400px, 100vw" : "(min-width: 1024px) 50vw, 100vw"}
                 style={{ transformOrigin: origin }}
+                // Quick View gets the shared product tone; the product page
+                // always shows true colors (that's where people decide).
                 className={cn(
-                  "object-contain mix-blend-multiply transition-transform duration-(--duration-slow)",
-                  compact ? "p-4" : "p-6 pointer-fine:group-hover:scale-150 md:p-10",
+                  "object-contain mix-blend-multiply",
+                  compact
+                    ? "product-tone p-4"
+                    : "p-6 transition-transform duration-(--duration-slow) pointer-fine:group-hover:scale-150 md:p-10",
                 )}
               />
             </div>
@@ -100,10 +109,11 @@ export default function Gallery({
             {active + 1} / {images.length}
           </span>
         )}
-      </div>
+      </ScrollRow>
 
       {images.length > 1 && (compact ? <ThumbGrid images={images} active={active} goTo={goTo} /> : (
-        <ul className="flex gap-2 overflow-x-auto p-1" aria-label="Choose image" data-lenis-prevent-horizontal>
+        <ScrollRow label="image thumbnails">
+        <ul data-scroll-row className="flex gap-2 overflow-x-auto p-1 scrollbar-none" aria-label="Choose image" data-lenis-prevent-horizontal>
           {images.map((src, i) => (
             <li key={src} className="shrink-0">
               <button
@@ -112,7 +122,7 @@ export default function Gallery({
                 aria-label={`Show image ${i + 1}`}
                 aria-current={i === active ? "true" : undefined}
                 className={cn(
-                  "relative block size-16 overflow-hidden rounded-md border-2 bg-sage-light transition-ui sm:size-20",
+                  "relative block size-16 overflow-hidden rounded-md border-2 warm-glass transition-ui sm:size-20",
                   focusRing,
                   i === active ? "border-primary" : "border-transparent hover:border-sage",
                 )}
@@ -122,6 +132,7 @@ export default function Gallery({
             </li>
           ))}
         </ul>
+        </ScrollRow>
       ))}
     </div>
   );
@@ -129,9 +140,10 @@ export default function Gallery({
 
 const thumbClass = (selected: boolean) =>
   cn(
-    "relative block aspect-square w-full overflow-hidden rounded-md border-2 bg-sage-light transition-ui",
+    // Quick View thumbs sit on the panel's warm glass directly; only the border marks them.
+    "relative block aspect-square w-full overflow-hidden rounded-md border-2 transition-ui",
     focusRing,
-    selected ? "border-primary" : "border-transparent hover:border-sage",
+    selected ? "border-primary" : "border-glass-border hover:border-sage",
   );
 
 /**
@@ -156,7 +168,7 @@ function ThumbGrid({ images, active, goTo }: { images: string[]; active: number;
             aria-current={i === active ? "true" : undefined}
             className={thumbClass(i === active)}
           >
-            <Image src={src} alt="" fill sizes="96px" className="object-contain p-1.5 mix-blend-multiply" />
+            <Image src={src} alt="" fill sizes="96px" className="product-tone object-contain p-1.5 mix-blend-multiply" />
           </button>
         </li>
       ))}
@@ -168,8 +180,8 @@ function ThumbGrid({ images, active, goTo }: { images: string[]; active: number;
             aria-label={`Show next image (${extra} more)`}
             className={thumbClass(active >= 3)}
           >
-            <Image src={images[3]} alt="" fill sizes="96px" className="object-contain p-1.5 opacity-40 mix-blend-multiply" />
-            <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-text">
+            <Image src={images[3]} alt="" fill sizes="96px" className="product-tone object-contain p-1.5 opacity-40 mix-blend-multiply" />
+            <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-ink">
               +{extra}
             </span>
           </button>

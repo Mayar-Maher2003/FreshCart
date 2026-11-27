@@ -11,7 +11,7 @@ import Stars from "@/components/Stars";
 import Dialog from "@/components/ui/Dialog";
 import Skeleton from "@/components/ui/Skeleton";
 import { getProductsByIds } from "@/lib/actions";
-import { cn, focusRing } from "@/lib/cn";
+import { cn, focusRing, iconChip } from "@/lib/cn";
 import { toSnapshot } from "@/lib/snapshot";
 import type { Product } from "@/lib/types";
 import Gallery from "./Gallery";
@@ -59,9 +59,11 @@ function QuickViewContent({
   const reviews = product.ratingsQuantity;
 
   return (
-    // Mobile: room at the top for the close button. sm+: 32px padding, two equal columns, 32px gap.
-    <div className="grid gap-6 p-5 pt-16 sm:grid-cols-2 sm:gap-8 sm:p-8">
-      <div className="flex flex-col gap-2">
+    // Two equal columns. Left: the warm-glass image panel, edge to edge (the same
+    // surface as the product card, so the product looks the same here). Mobile:
+    // room at the top of the panel for the close button.
+    <div className="grid sm:grid-cols-2">
+      <div className="theme-light warm-glass flex flex-col gap-2 p-5 pt-16 sm:p-8">
         <Gallery images={details?.images ?? [preview.imageCover]} title={preview.title} compact />
         {loading && (
           <div className="grid grid-cols-4 gap-2" aria-hidden="true">
@@ -72,7 +74,7 @@ function QuickViewContent({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5 p-5 pt-6 sm:p-8">
         <div className="flex flex-col gap-2">
           {/* Heart sits top-right, beside the dialog's close button on sm+ */}
           <div className="flex min-h-10 items-center justify-between gap-3 sm:mr-12">
@@ -159,17 +161,15 @@ function QuickViewContent({
 
 /**
  * Quick View button + dialog. The dialog is only mounted once opened.
- * trigger "icon": round eye button (touch, under the heart).
- * trigger "pill": glass "Quick view" pill over the image (desktop hover).
+ * The button is the round eye under the product card's heart, in the same
+ * `iconChip` style, always visible.
  */
 export default function QuickView({
   preview,
   className,
-  trigger = "icon",
 }: {
   preview: QuickViewPreview;
   className?: string;
-  trigger?: "icon" | "pill";
 }) {
   const [open, setOpen] = useState(false);
   // 0 = never opened (dialog not mounted). Bumped on each open to reset the content.
@@ -200,19 +200,16 @@ export default function QuickView({
       <button
         type="button"
         onClick={openDialog}
-        aria-label={trigger === "icon" ? "Quick view" : undefined}
+        aria-label="Quick view"
         aria-haspopup="dialog"
         className={cn(
-          "flex items-center justify-center rounded-full transition-ui duration-(--duration-base) ease-out motion-safe:active:scale-95",
-          trigger === "icon"
-            ? "bg-surface text-text shadow-sm hover:text-primary"
-            : "h-9 gap-1.5 bg-text/45 px-3.5 text-xs font-semibold text-background ring-1 ring-surface/25 backdrop-blur-md hover:bg-text/60",
+          "flex items-center justify-center rounded-full text-text transition-ui duration-(--duration-base) ease-out motion-safe:active:scale-95",
+          iconChip,
           focusRing,
           className,
         )}
       >
-        <Eye aria-hidden="true" className={trigger === "icon" ? "size-4.5" : "size-4"} />
-        {trigger === "pill" && "Quick view"}
+        <Eye aria-hidden="true" className="size-4.5" />
       </button>
 
       {session > 0 && (

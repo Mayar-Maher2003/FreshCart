@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import BrandLogo from "@/components/BrandLogo";
+import ScrollRow from "@/components/ui/ScrollRow";
 import CategoryRow, { CategoryRowSkeleton } from "@/components/CategoryRow";
 import Hero from "@/components/hero/Hero";
 import PageTransition from "@/components/motion/PageTransition";
@@ -87,11 +88,13 @@ async function Brands() {
   return (
     <section>
       <SectionHeader align="center" eyebrow="Trusted" title="Brands we love" href="/brands" linkLabel="All brands" />
+      <ScrollRow className="-mx-4 sm:mx-0" label="brands">
       <Reveal
         as="ul"
         stagger
+        data-scroll-row
         data-lenis-prevent-horizontal
-        className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible"
+        className="flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:scroll-px-0 sm:px-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible"
       >
         {brands.map((brand) => (
           <li key={brand._id} className="w-36 shrink-0 snap-start lg:w-auto">
@@ -99,6 +102,7 @@ async function Brands() {
           </li>
         ))}
       </Reveal>
+      </ScrollRow>
     </section>
   );
 }
@@ -120,7 +124,7 @@ export default function HomePage() {
       <h1 className="sr-only">FreshCart: shop fashion, electronics, beauty and more</h1>
 
       {/* Streams in with the category links; the dark block keeps the space (and the ivory header readable). */}
-      <Suspense fallback={<div className="h-svh min-h-[32rem] bg-primary short:min-h-[25rem]" />}>
+      <Suspense fallback={<div className="h-svh min-h-[32rem] bg-forest short:min-h-[25rem]" />}>
         <HeroSection />
       </Suspense>
 

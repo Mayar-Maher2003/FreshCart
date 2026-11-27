@@ -135,7 +135,8 @@ export default function Dialog({
       // Inner scrolling stays native while smooth scrolling is paused.
       data-lenis-prevent
       className={cn(
-        "overflow-y-auto overscroll-contain bg-surface p-0 text-text shadow-lg backdrop:bg-text/40",
+        // theme-dark: dialogs are always dark, even when mounted inside a light card.
+        "theme-dark overflow-y-auto overscroll-contain bg-surface p-0 text-text shadow-lg ring-1 ring-glass-border backdrop:bg-ink/70",
         "backdrop:animate-fade-in data-closing:backdrop:animate-fade-out",
         size === "lg" ? "sm:max-w-[880px]" : "sm:max-w-md",
         sheet

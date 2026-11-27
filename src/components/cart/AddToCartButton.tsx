@@ -59,7 +59,8 @@ export default function AddToCartButton({
           "transition-ui duration-(--duration-base) ease-out motion-safe:active:scale-95",
           outOfStock
             ? "px-3 text-text-muted ring-1 ring-border"
-            : "w-10 bg-sage-light text-primary hover:bg-primary-hover hover:text-background @[14rem]:w-auto @[14rem]:px-3.5",
+            : // glass (charcoal 6% in the card) so it stands out on the warm-glass surface
+            "w-10 bg-glass text-primary hover:bg-primary-hover hover:text-ivory @[14rem]:w-auto @[14rem]:px-3.5",
           focusRing,
           className,
         )}
@@ -69,7 +70,7 @@ export default function AddToCartButton({
         ) : (
           <>
             <ShoppingCart aria-hidden="true" className="size-4 shrink-0" />
-            <span className="sr-only @[14rem]:not-sr-only">Add to cart</span>
+            {/* <span className="sr-only @[14rem]:not-sr-only">Add to cart</span> */}
             <span className="sr-only">: {snapshot.title}</span>
           </>
         )}

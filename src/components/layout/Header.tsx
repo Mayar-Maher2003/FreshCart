@@ -49,7 +49,7 @@ export default function Header() {
       className="sticky top-0 z-40 border-b border-border bg-surface [view-transition-name:site-header]"
     >
       <Container className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
-        <Logo className="transition-ui duration-(--duration-slow) over-hero:text-background" />
+        <Logo className="transition-ui duration-(--duration-slow) over-hero:text-ivory" />
 
         <nav aria-label="Main" className="hidden lg:block">
           <NavLinks variant="row" />

@@ -38,7 +38,7 @@ src/app/cart|wishlist/     guest + account cart and wishlist
 src/app/checkout/          one-page checkout (+ success/); /allorders redirects to success (next.config)
 src/app/orders/            the user's orders (expandable cards)
 src/proxy.ts               cookie check for /checkout, /orders, /account → /login?redirect=; strips ?offers while discounts are off
-src/components/ui/         Button (+buttonStyles), Input, Badge, Card, Container, Skeleton, Dialog, Spinner, BrandLoader
+src/components/ui/         Button (+buttonStyles), Input, Badge, Card, Container, Skeleton, Dialog, Spinner, BrandLoader, ScrollRow (+ScrollArrow)
 src/components/            ProductCard, ProductGrid, Price, Stars, SectionHeader, CategoryRow (+CategoryMarquee), BrandLogo, Toaster
 src/components/product/    Gallery, QuickView, PurchasePanel, ReviewList, Breadcrumb, Description
 src/components/products/   FilterBar, FilterChip, ActiveFilters, Pagination (/products)
@@ -68,29 +68,42 @@ src/lib/search.ts          shared keyword matching (getProducts + header instant
 src/lib/toast.ts, cn.ts (cn + focusRing), format.ts (formatPrice, discountPercent)
 ```
 
-## Design system: "Forest Luxury"
+## Design system: "Dark forest" (on the Forest Luxury palette)
+The whole site carries the hero's mood: a deep forest-black page, ivory text, sage for muted text, and light islands for products and logos.
 Tokens are defined only in `globals.css`, and Tailwind's default palette is disabled (`--color-*: initial`), so `bg-red-500` or `text-white` don't exist.
 
-| Token | Value | Use |
-|---|---|---|
-| `primary` / `primary-hover` | #003D28 / #00543A | brand, top bar, primary buttons, links, active states |
-| `on-primary` | #FFFFFF | text on primary |
-| `sage` / `sage-hover` | #A8B9A5 / #98AB95 | secondary buttons, badges, highlights (sparingly) |
-| `sage-light` | #E8EEE6 | light/hover backgrounds, image backgrounds |
-| `background` | #F5F1E8 | page |
-| `surface` | #FFFFFF | cards |
-| `text` | #292D29 | body, headings, icons |
-| `text-muted` | #5C675F | secondary text (darkened from #68736B for AA) |
-| `border` | #E2E5DF | borders |
-| `danger` / `on-danger` | #9B3B33 / #FFFFFF | errors and sale/discount badges ONLY |
+Semantic tokens (`:root` = dark; `.theme-light` restores the light palette inside one element):
+
+| Token | Dark (site) | Light island | Use |
+|---|---|---|---|
+| `background` | #141C18 | #F5F1E8 | page |
+| `surface` | #1E2A23 | #FFFFFF | panels, menus, dialogs, cards |
+| `border` | ivory 10% | #E2E5DF | soft borders |
+| `text` | #F5F1E8 ivory | #292D29 | headings, body, icons |
+| `text-muted` | #A8B9A5 sage | #5C675F | secondary text, eyebrows |
+| `primary` / `primary-hover` | `sand` #E9E1D0 / #F2ECDF | #003D28 / #00543A | primary buttons (sand pill), links, active states, focus rings |
+| `on-primary` | #003D28 | #FFFFFF | text on primary (green on the sand pill) |
+| `sage` / `sage-hover` | #A8B9A5 / #98AB95 | same | badges, active filter chips (with `ink` text) |
+| `sage-light` | ivory 6% | #E8EEE6 | subtle hover / selected fills |
+| `glass` / `glass-hover` / `glass-border` | ivory 10% / 16% / 15% | charcoal 6% / 10% / 12% | secondary buttons, inputs, frames, chips, section-header lines |
+| `danger` / `on-danger` | #E8958A / #141C18 | #9B3B33 / #FFFFFF | errors and sale/discount badges ONLY |
+
+Fixed tokens (same everywhere): `ivory` #F5F1E8 and `ink` #141C18 (text and gradients over photos, backdrops), `sand` #E9E1D0 (the warm "white" of the dark theme; there is no pure white on dark), `forest` / `forest-hover` #003D28 / #00543A (top bar, hero and category fills), `frame` #E8EEE6 (the light color of the warm-glass surface). Body text and headings stay ivory (15.4:1); links and pills are sand, so they read as a gentle warm accent.
+
+**Warm glass (`warm-glass` utility in `globals.css`): the ONE surface for product images and image/logo boxes.** Product cards (the whole card), Quick View's image panel, the product page gallery and thumbnails, cart / checkout / order lines, instant search results, the "Added" toast thumbnail, category circles and brand chips. It's `frame` 95% over the page as a solid color (`color-mix(frame 95%, ink)`) with `isolation: isolate`: a translucent fill can't work, because an opaque image blended into it comes out lighter than the surface around it. Images on it use `mix-blend-multiply` (white backgrounds melt in; grey studio backgrounds stay a soft grey box, which multiply can't remove). Add `.theme-light` when it holds text; muted text is #535E56 there (5.2:1). Never put an inner frame or a second surface inside it (Quick View's gallery drops its own surface for this).
+
+**Product tone (`product-tone` utility, `--product-tone: sepia(0.08) saturate(0.94)`):** every product photo gets it (cards, Quick View, cart, checkout, orders, search, toast), never opacity. Inside `data-tone-scope` (ProductCard) it eases to true colors on mouse hover or `:focus-visible` (300ms); reduced motion keeps the tone and changes instantly (`filter` isn't in `--transition-calm`). The utility owns the image's transition (filter + transform), so don't add `transition-transform` next to it. NOT on the product page gallery or its thumbnails (always true colors, that's where people decide), logos, categories or hero photos.
 
 Rules:
-- No hardcoded colors. Two exceptions: `src/app/icon.svg` (SVG favicons can't read CSS variables) and the brand colors inside `public/logos/*.svg` (brand data, not design colors).
-- No gold or other unrelated accent colors.
-- Text on sage is `text` or `primary`, never white. `text-muted` on sage fails contrast; don't use it.
-- All text/background pairs pass WCAG AA (checked pairs are listed at the top of `globals.css`).
+- No hardcoded colors. Three exceptions: `src/app/icon.svg` (SVG favicons can't read CSS variables), the brand colors inside `public/logos/*.svg` (brand data, not design colors), and `viewport.themeColor` in `layout.tsx` (#141c18, must equal `--background`; metadata can't read CSS variables).
+- No gold or other unrelated accent colors, and no mint/green accent on dark: links and active states are sand. Brand green on the dark page fails contrast (1.6); use it only as a fill or as text on white.
+- Product images (often white backgrounds, `mix-blend-multiply`) always sit on a light `frame`, never directly on the dark page. Logos sit on a light chip.
+- `.theme-light` islands: ProductCard (and its skeleton), brand chips, Quick View's image panel. `.theme-light` lives in `@layer base`, so a utility on the same element (e.g. `warm-glass`) can still adjust a token. `.theme-dark` re-applies the dark tokens inside an island; every `Dialog` has it (e.g. Quick View, whose trigger lives in a card).
+- Over photos use the fixed tokens (`text-ivory`, `from-ink/90`, `bg-ivory/15` glass), never `text-background`/`*-text/NN`/`*-surface/NN`, because those flip with the theme.
+- Text on sage is `ink` (or `text` inside a light island), never white or ivory. `text-muted` on sage fails contrast; don't use it.
+- All text/background pairs pass WCAG AA (dark and light pairs are listed at the top of `globals.css`).
 - Fonts: **Fraunces** for headings (h1–h4 automatically, or `font-heading`) and **DM Sans** for body, both via `next/font`.
-- Type scale: xs → 5xl with line heights. Radius: sm/md/lg/xl. Soft green-tinted shadows: sm/md/lg. Durations: 150/200/300ms.
+- Type scale: xs → 5xl with line heights. Radius: sm/md/lg/xl. Soft dark shadows: sm/md/lg, card/card-hover (values in `:root`). Durations: 150/200/300ms.
 - Every interactive element uses `focusRing` from `lib/cn.ts`. Tap targets are at least 40–44px.
 
 ## Key decisions
@@ -128,19 +141,20 @@ Rules:
   - Wrap every new `page.tsx` in `<PageTransition>`. /products results use `ProductGrid reveal={false}`.
   - After a client navigation, on-screen reveals show at once (the crossfade is the arrival animation).
   - Inner scroll areas need `data-lenis-prevent` (vertical) or `data-lenis-prevent-horizontal` (sideways rows). Dialogs pause Lenis.
+  - Horizontal rows: no visible scrollbar anywhere (`scrollbar-none` utility). Wrap the native scroller in `<ScrollRow>` and mark it `data-scroll-row`: round glass arrows (`ScrollArrow`, ink 60% + blur, labelled, skipped by Tab since focusing items scrolls natively) scroll ~85% of the visible width and hide at each end or when nothing overflows; edge fades are overlays in the page color (not a mask, so fixed popovers inside the row aren't faded; `fade={false}` for image strips). Used on: filter chips, home brands row, gallery strip and thumbnails, the reduced-motion category row. Snapped rows with side padding need `scroll-px-*` or they start scrolled. The category marquee uses the same `ScrollArrow`s (always shown, it loops): a click pauses it, glides one width, then it carries on after the touch pause.
   - Product image morph: `MorphLink` names the clicked `[data-morph]` image `product-hero`; the product page gallery strip has the same name.
   - Fly to cart: only `AddToCartButton` sends dots (not Buy Now, not the heart). Dots 1 to n-1 kick the header icon, the last one bounces it and updates the counter, and the "Added" pop-up shows once that bounce settles. All timings derive from the constants in `fly.ts`.
   - Pop-ups: compact pills, `showToast(title, {kind, srText, image, action, duration})`, stacked (max 3, newest on top, the same message replaces itself). Durations 2.5s (errors 4s). Desktop: in from the right edge; mobile: down from the top. The stack is a manual popover, and while a modal is open it's portalled into that dialog so it stays clickable.
   - Marquees: the top bar is pure CSS; categories use `gsap.ticker` with copies marked `aria-hidden` + `inert`. Both are static with reduced motion.
   - Intro: the head script sets `html.intro` once per session (`sessionStorage freshcart:intro`); a CSS cap hides it after 1.2s.
-  - Product cards: `TiltCard` (lift, scale, cursor tilt; CSS in `.tilt-card`, desktop + motion only) and `HoverImage` (`images[0]`, loaded on first hover). Grids are 2/3/4 columns; home and "You may also like" show 8, /products 12 per page.
-  - /categories: full-image cards. Most API category images have a label baked into the bottom, so the image box is 118% tall (the label falls outside the card). The gradient is AA-checked up to about 40% of the card height.
+  - Product cards: `TiltCard` (lift, scale, cursor tilt; CSS in `.tilt-card`, desktop + motion only) and a veil (`.card-sheen`: two diagonal `ink` layers at 20%/15%, transparent by the middle, rest ON the card from the top-left and bottom-right corners; on hover or `:focus-visible` inside they slide out through their corners to reveal the product and slide back on leave, 550ms `--duration-sheen`, the second layer 60ms later each way; z-1 above image and surface, below the pills (z-10) and the text column (`z-[2]` without `relative`, so the stretched title link still covers the card); no blend mode; mouse + motion only). No hover image swap: a second image fading in blends only inside its own fading wrapper, so its white background flashed as a box. Grids are 2/3/4 columns; home and "You may also like" show 8, /products 12 per page.
+  - /categories: full-image cards. Category photos are our own (Pexels, AVIF in `public/assets/categories/`), mapped by category id in `lib/categoryImages.ts` with a `focus` (object-position) used by both the 4:5 card and the home circle; keep the subject in the upper half of the card, above the gradient. An unmapped category falls back to the API image, whose label is baked into the bottom, so that box stays 118% tall (the label falls outside the card). The gradient (`ink` → `forest`) is AA-checked up to about 40% of the card height; "Shop now" is the white primary pill.
   - Home hero (`components/hero/Hero.tsx`): full-screen (`h-svh`) GSAP slider (6s per slide, 1.2s crossfade, Ken Burns, "01 / 04" counter with a progress line, arrows and swipe). It pauses when the tab is hidden or the hero is off screen.
-  - Transparent header on home only: `html.hero-header` (set by the head script on "/" and by the hero while mounted) makes the header fixed and transparent. `html.header-scrolled` (past 80px, `HeaderScroll`) fades in a fully solid white `::before` (95% still showed text underneath). Header items opt in with the `over-hero:` variant; never put it on dropdown/menu contents. Hero images in `public/assets/` are 2400px-wide AVIFs under 300 KB, from Pexels (sources in `CREDITS.md`; electronics is still a portrait photo), each with a `focus` point for the crop. Text and controls: the button ends 120px above the bottom, the controls sit 32px from it, and the `short:` variant (height < 700px) tightens spacing.
+  - Transparent header on home only: `html.hero-header` (set by the head script on "/" and by the hero while mounted) makes the header fixed and transparent. On every page the header is dark glass: `::before` with `ink` 85% + blur (never a backdrop-filter on the header itself); on home it's hidden until `html.header-scrolled` (past 80px, `HeaderScroll`) fades it in. The hero's last 96px fade into `background`, so there's no edge. Header items opt in with the `over-hero:` variant; never put it on dropdown/menu contents. Hero images in `public/assets/` are 2400px-wide AVIFs under 300 KB, from Pexels (sources in `CREDITS.md`; electronics is still a portrait photo), each with a `focus` point for the crop. Text and controls: the button ends 120px above the bottom, the controls sit 32px from it, and the `short:` variant (height < 700px) tightens spacing.
   - Replacing an image under the same name: clear BOTH `.next/dev/cache/images` (used by `next dev`) and `.next/cache/images` (used by `next build`/`start`). Optimized images are cached by URL, width and quality, not by file content, so stale copies keep being served otherwise. Then re-check the `focus` points.
-  - Home: the hero, then light sections on ivory (categories, new arrivals, electronics, women's fashion, brands), then the footer: one row, site-wide (ivory `background` with a `sage` top border, primary 12px uppercase text; © year, Shop · Categories · Brands · My orders, "All rights reserved"; stacked on mobile, dots hidden there). No personal name or link in it. Home sections use `SectionHeader align="center"`: eyebrow, the title between two `border` lines, and "View all" below. `SectionHeader` also takes `tone="dark"`. `Eyebrow` is also used on the /categories and /brands titles.
-  - `BrandLogo variant="framed"` (home): the logo on a white chip inside a charcoal frame (6% fill, 10% border), because API logos are opaque with light backgrounds. Brands listed in `lib/brandLogos.ts` (35: Simple Icons CC0 + Wikimedia Commons public-domain SVGs, sources in `CREDITS.md`) show `public/logos/<key>.svg` in their real colors, always (no hover color change), on home and /brands. Each SVG is svgo-optimized with its viewBox cropped to the painted pixels, so `aspect` is the artwork; `opticalSize()` keeps square marks and wordmarks at similar visual weight, nudged per logo by `weight`. Other brands fall back to the API PNG. To add one: crop the viewBox tight, save it as `public/logos/<normalized name>.svg`, add `{aspect, weight?}`, and compare it side by side with the others. `Logo` also takes `tone="dark"` (ivory), currently unused.
-  - ProductCard ("framed editorial"): white card with `p-2`, image as an inset `sage-light` frame with the category pill top-left. Below it: Fraunces title, a "★ 4.2 · 59 reviews" line, price (bold primary), and the `AddToCartButton appearance="pill"`. The card is an `@container`, so the pill is icon-only under 14rem (tablet and phones). On a mouse, "Quick view" is a glass pill over a primary gradient (`QuickView trigger="pill"`); touch keeps the eye under the heart. The wishlist passes `actions`, shown under the price row.
+  - Home: the hero, then sections on the dark page (categories, new arrivals, electronics, women's fashion, brands), then the footer: one row, site-wide (`background` with a `glass-border` top line, sage `text-muted` 12px uppercase text; © year, Shop · Categories · Brands · My orders, "All rights reserved"; stacked on mobile, dots hidden there). No personal name or link in it. Home sections use `SectionHeader align="center"`: eyebrow, the title between two `glass-border` lines (ivory 15%), and "View all" below. `SectionHeader` also takes `tone="dark"`. `Eyebrow` is also used on the /categories and /brands titles.
+  - `BrandLogo variant="framed"` (home): the logo on a light chip (`.theme-light`) inside a glass frame (`glass` + `glass-border`), because API logos are opaque with light backgrounds. The /brands card variant also puts the logo on a light chip. All 54 API brands are listed in `lib/brandLogos.ts` and show a local logo in their real colors, always (no hover color change), on home and /brands: 36 SVGs (Simple Icons CC0 + Wikimedia Commons public domain) and 18 transparent PNGs processed from the API's greyscale logos (`ext: "png"`: upscaled 2x, darkness → opacity, cropped, filled with the brand's main color, or kept black at the original shading where no official color was found). Sources and each PNG's color are in `CREDITS.md`. `aspect` is always the cropped artwork; `opticalSize()` keeps square marks and wordmarks at similar visual weight, nudged per logo by `weight`. An unknown (new) brand falls back to the API PNG. To add one: crop tight, save it as `public/logos/<normalized name>.svg` (or `.png` with `ext`), add `{aspect, weight?}`, and compare it side by side with the others. `Logo` also takes `tone="dark"` (ivory), currently unused.
+  - ProductCard: ONE seamless `warm-glass` surface (`.theme-light`, `p-2`, a faint ivory ring): the image sits directly on it (multiply), with the category pill top-left, then Fraunces title, a "★ 4.2 · 59 reviews" line, price (bold primary), and the `AddToCartButton appearance="pill"` (charcoal-6% glass so it shows on the surface), with no divider or color change. No hover gradient (it split the surface); only the cover image, no hover swap. The card is an `@container`, so the pill is icon-only under 14rem (tablet and phones). Top-right, the heart and the Quick View eye are a matching pair, always visible on every device: both use `iconChip` (`lib/cn.ts`: 36px white circle + soft shadow, a 44px tap area via an invisible `::before`, and on a mouse a subtle hover: `sage-light` fill + scale 1.05, no icon color change; `WishlistButton chip`). Quick View's left half is an edge-to-edge warm-glass panel with the gallery directly on it. The wishlist passes `actions`, shown under the price row.
   - Smooth state changes are defined once in `globals.css`. A zero-specificity base rule gives every interactive element (`a`, `button`, inputs, `[role=button|option|menuitem]`, `[tabindex]`) the `--transition-ui` list (colors, background, border, box-shadow so focus rings fade, opacity, transforms; never layout) at `--duration-base` with `--ease-soft`. Use the `transition-ui` utility for anything else that changes on hover, not `transition-colors`, which drops box-shadow. Links that GSAP animates (`[data-hero-item]`, reveal children) transition colors only. Reduced motion keeps color, shadow and opacity fades and drops movement. Write each property list out in full: nested `var()` lists got inlined and dropped by the CSS build.
   - Infinite CSS animations need `motion-reduce:animate-none`: the global reduced-motion rule shortens durations, which makes a looping animation flicker.
 
@@ -170,6 +184,7 @@ Done:
 - Quick View and the categories/brands pages.
 - Guest cart and wishlist, then real auth (login, signup, forgot password), sync, and the account menu with logout.
 - Motion: Lenis, reveals, page crossfade, image morph, micro-interactions.
+- Brand logos in real colors (all 54: 36 SVGs + 18 processed PNGs) and the site-wide "Dark forest" theme (dark tokens, light islands for products and logos).
 - Full-price decision (`SHOW_DISCOUNTS`), free delivery, one-page checkout (cash + card), success page, `/orders`, logged-in redirect from /login and /signup.
 
 Not covered by tests yet: forgot-password with a real inbox (its success response is unconfirmed); a completed Stripe payment end to end (the return to /allorders and the card order appearing); a cash order placed through the UI (the API call itself is verified).

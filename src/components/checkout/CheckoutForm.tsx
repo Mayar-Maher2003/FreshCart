@@ -302,8 +302,8 @@ export default function CheckoutForm({ data }: { data: CheckoutData }) {
           <ul className="flex max-h-80 flex-col gap-3 overflow-y-auto pr-1" data-lenis-prevent aria-label={`${count} items`}>
             {lines.map((line) => (
               <li key={line.productId} className="flex items-center gap-3">
-                <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-sage-light">
-                  <Image src={line.image} alt="" fill sizes="56px" className="object-contain p-1.5 mix-blend-multiply" />
+                <span className="relative size-14 shrink-0 overflow-hidden rounded-md warm-glass">
+                  <Image src={line.image} alt="" fill sizes="56px" className="product-tone object-contain p-1.5 mix-blend-multiply" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="line-clamp-2 text-sm text-text">{line.title}</span>

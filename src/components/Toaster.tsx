@@ -96,11 +96,11 @@ function Pill({ toast }: { toast: Toast }) {
           <span
             className={cn(
               "relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full",
-              error ? "bg-danger/10 text-danger" : "bg-sage-light text-primary",
+              error ? "bg-danger/10 text-danger" : image ? "warm-glass" : "bg-sage-light text-primary",
             )}
           >
             {image ? (
-              <Image src={image} alt="" fill sizes="28px" className="object-cover" />
+              <Image src={image} alt="" fill sizes="28px" className="product-tone object-contain p-0.5 mix-blend-multiply" />
             ) : (
               <Icon aria-hidden="true" className="size-4" />
             )}

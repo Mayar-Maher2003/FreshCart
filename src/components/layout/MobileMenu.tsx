@@ -73,7 +73,7 @@ export default function MobileMenu() {
         onClick={close}
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-50 bg-text/40 transition-opacity duration-(--duration-slow) ease-out lg:hidden",
+          "fixed inset-0 z-50 bg-ink/70 transition-opacity duration-(--duration-slow) ease-out lg:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />

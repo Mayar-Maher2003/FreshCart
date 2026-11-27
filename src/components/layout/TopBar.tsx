@@ -15,7 +15,7 @@ function Group({ hidden = false, className }: { hidden?: boolean; className?: st
           {m}
           <span
             aria-hidden="true"
-            className={cn("mx-6 size-1 rounded-full bg-on-primary/60", i === MESSAGES.length - 1 && "motion-reduce:hidden")}
+            className={cn("mx-6 size-1 rounded-full bg-ivory/60", i === MESSAGES.length - 1 && "motion-reduce:hidden")}
           />
         </li>
       ))}
@@ -40,7 +40,7 @@ export default function TopBar() {
   );
 
   return (
-    <div className="group overflow-hidden bg-primary py-2 text-xs font-medium tracking-wide text-on-primary">
+    <div className="group overflow-hidden bg-forest py-2 text-xs font-medium tracking-wide text-ivory">
       <div className="flex w-max animate-ticker group-hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:animate-none motion-reduce:justify-center">
         {half(false)}
         <div className="flex shrink-0 motion-reduce:hidden">{half(true)}</div>

@@ -21,7 +21,7 @@ export default async function Footer() {
   cacheLife("days");
 
   return (
-    <footer className="mt-12 border-t border-sage bg-background text-xs font-medium uppercase tracking-[0.14em] text-primary">
+    <footer className="mt-12 border-t border-glass-border bg-background text-xs font-medium uppercase tracking-[0.14em] text-text-muted">
       <Container className="flex flex-col items-center gap-4 py-6 text-center md:min-h-15 md:flex-row md:justify-between md:gap-6 md:py-0 md:text-left">
         <p>© {new Date().getFullYear()} FreshCart</p>
 
@@ -30,12 +30,12 @@ export default async function Footer() {
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:gap-x-3">
             {links.map((link, i) => (
               <Fragment key={link.href}>
-                {i > 0 && <li aria-hidden="true" className="hidden size-1 rounded-full bg-primary/50 sm:block" />}
+                {i > 0 && <li aria-hidden="true" className="hidden size-1 rounded-full bg-text-muted/50 sm:block" />}
                 <li>
                   <Link
                     href={link.href}
                     className={cn(
-                      "rounded-sm  decoration-primary/40  hover:text-text hover:decoration-transparent",
+                      "rounded-sm  decoration-text-muted/40  hover:text-text hover:decoration-transparent",
                       focusRing,
                     )}
                   >

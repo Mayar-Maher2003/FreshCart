@@ -80,7 +80,7 @@ const slides: Slide[] = [
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const glassButton = cn(
-  "flex size-10 items-center justify-center rounded-full text-background ring-1 ring-surface/30 transition-ui hover:bg-surface/15",
+  "flex size-10 items-center justify-center rounded-full text-ivory ring-1 ring-ivory/30 transition-ui hover:bg-ivory/15",
   focusRing,
 );
 
@@ -90,26 +90,26 @@ function SlideText({ slide, href, first }: { slide: Slide; href: string; first: 
       {/* Spacing: label → headline 20px, headline → line 16px, line → button 32px (tighter on short screens). */}
       <span
         data-hero-item
-        className="mb-5 w-fit rounded-full bg-text/30 px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-background ring-1 ring-surface/25 backdrop-blur-md short:mb-3.5"
+        className="mb-5 w-fit rounded-full bg-ink/30 px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-ivory ring-1 ring-ivory/25 backdrop-blur-md short:mb-3.5"
       >
         {slide.tag}
       </span>
       {/* Scales with both width and height: smaller on short laptop screens, larger on big ones. */}
       <h2
         data-hero-item
-        className="max-w-[18ch] text-[clamp(2.125rem,min(5.2vw,8svh),4.5rem)] leading-[1.08] text-balance text-background"
+        className="max-w-[18ch] text-[clamp(2.125rem,min(5.2vw,8svh),4.5rem)] leading-[1.08] text-balance text-ivory"
       >
         {slide.title}
       </h2>
       {/* ~12 words per line at most. */}
-      <p data-hero-item className="mt-4 max-w-[60ch] text-base text-background md:text-lg short:mt-3 short:md:text-base">
+      <p data-hero-item className="mt-4 max-w-[60ch] text-base text-ivory md:text-lg short:mt-3 short:md:text-base">
         {slide.subtitle}
       </p>
       <Link
         data-hero-item
         href={href}
         className={cn(
-          "mt-8 flex h-12 w-fit items-center rounded-full bg-surface px-7 text-sm font-semibold text-primary shadow-sm hover:bg-background short:mt-6 short:h-11",
+          "mt-8 flex h-12 w-fit items-center rounded-full bg-primary px-7 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-hover short:mt-6 short:h-11",
           focusRing,
         )}
       >
@@ -293,7 +293,7 @@ export default function Hero({ links }: { links: HeroLinks }) {
       ref={rootRef}
       aria-roledescription="carousel"
       aria-label="Featured"
-      className="relative h-svh min-h-[32rem] w-full short:min-h-[25rem] touch-pan-y overflow-hidden bg-primary"
+      className="relative h-svh min-h-[32rem] w-full short:min-h-[25rem] touch-pan-y overflow-hidden bg-forest"
     >
       {slides.map((slide, i) => (
         <div
@@ -322,9 +322,11 @@ export default function Hero({ links }: { links: HeroLinks }) {
           </div>
 
           {/* Readability: a band under the header, and a wash behind the text (AA checked over white). */}
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-60 bg-linear-to-b from-text/80 via-text/80 via-55% to-transparent" />
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-primary/60 to-transparent to-60%" />
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-text/90 via-text/70 via-40% to-transparent to-75%" />
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-60 bg-linear-to-b from-ink/80 via-ink/80 via-55% to-transparent" />
+          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-forest/60 to-transparent to-60%" />
+          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/70 via-40% to-transparent to-75%" />
+          {/* Seamless edge: the last 96px fade into the page color, so the hero has no visible bottom line. */}
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-background to-transparent" />
 
           {/* Same container as the header logo. The button ends 120px above the bottom; the controls sit below it. */}
           <div className="absolute inset-x-0 bottom-0 mx-auto max-w-page px-4 pb-30 sm:px-6 lg:px-8">
@@ -340,13 +342,13 @@ export default function Hero({ links }: { links: HeroLinks }) {
             <ChevronLeft aria-hidden="true" className="size-5" />
           </button>
           <div className="flex w-24 flex-col gap-2">
-            <p className="text-center text-sm font-medium tabular-nums tracking-wider text-background">
+            <p className="text-center text-sm font-medium tabular-nums tracking-wider text-ivory">
               <span className="sr-only">Slide </span>
               {pad(index + 1)} <span aria-hidden="true">/</span>
               <span className="sr-only"> of </span> {pad(slides.length)}
             </p>
-            <span aria-hidden="true" className="h-px overflow-hidden bg-surface/30 motion-reduce:hidden">
-              <span data-progress className="block h-full origin-left scale-x-0 bg-background" />
+            <span aria-hidden="true" className="h-px overflow-hidden bg-ivory/30 motion-reduce:hidden">
+              <span data-progress className="block h-full origin-left scale-x-0 bg-ivory" />
             </span>
           </div>
           <button type="button" onClick={() => stepRef.current(1)} aria-label="Next slide" className={glassButton}>
@@ -359,11 +361,11 @@ export default function Hero({ links }: { links: HeroLinks }) {
           Hidden on phones, where the controls take the bottom row. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 sm:flex flex-col items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-background transition-opacity duration-(--duration-slow) [html.page-scrolled_&]:opacity-0"
+        className="pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 sm:flex flex-col items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-ivory transition-opacity duration-(--duration-slow) [html.page-scrolled_&]:opacity-0"
       >
         Scroll
-        <span className="relative h-8 w-px overflow-hidden bg-surface/30">
-          <span className="absolute inset-x-0 top-0 h-1/2 animate-scroll-cue bg-background motion-reduce:animate-none" />
+        <span className="relative h-8 w-px overflow-hidden bg-ivory/30">
+          <span className="absolute inset-x-0 top-0 h-1/2 animate-scroll-cue bg-ivory motion-reduce:animate-none" />
         </span>
       </div>
     </section>

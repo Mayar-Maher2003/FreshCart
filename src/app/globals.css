@@ -1,53 +1,104 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   FreshCart design tokens: "Forest Luxury"
+   FreshCart design tokens: "Dark forest" (on the "Forest Luxury" palette)
    This is the ONLY place colors, fonts, radii, shadows and motion are
    defined. Components use the Tailwind utilities generated from @theme
    below (bg-primary, text-text-muted, shadow-md, rounded-lg, ...).
 
+   The site is dark: :root holds the dark values. `.theme-light` restores
+   the light palette inside one element (product cards, brand chips, image
+   frames), so the same utilities work in both.
+
    Contrast (WCAG AA, 4.5:1 for normal text). Checked pairs:
-     on-primary / primary        12.4   on-primary / primary-hover  9.0
-     text / background           12.4   text / surface              14.0
-     text / sage                  6.8   primary / sage               6.0
-     text-muted / background      5.2   text-muted / sage-light      5.0
-     text-muted / surface         5.9   on-danger / danger           6.9
-     danger / background          6.1   text / sage-hover            5.7
-   Footer (sage-light): primary 10.5, text-muted 5.0, text 11.9
-     primary / background (ivory)      11.0   (eyebrow labels on light)
-   Do NOT use: white text on sage (fails), text-muted on sage (2.9).
+   Dark (:root)
+     text (ivory) / background  15.4   text / surface             13.2
+     text-muted (sage) / bg      8.4   text-muted / surface        7.2
+     text / glass on bg         11.8   text-muted / glass on surf  5.4
+     text / header glass         9.7   text / forest (top bar)    11.0
+     on-primary / primary (sand) 9.5   on-primary / primary-hover 10.5
+     primary (sand) / background 13.4  primary / surface          11.4
+     primary / glass on surface  8.5   (sand focus ring / bg 13.4, needs 3:1)
+     danger / background         7.5   danger / surface            6.4
+     on-danger / danger          7.5   ink / sage                  9.5
+   Light (.theme-light)
+     on-primary / primary       12.4   on-primary / primary-hover  9.0
+     text / background          12.4   text / surface             14.0
+     text / sage                 6.8   primary / sage              6.0
+     text-muted / background     5.2   text-muted / sage-light     5.0
+     text-muted / surface        5.9   on-danger / danger          6.9
+     danger / background         6.1   text / sage-hover           5.7
+     primary / frame (sage-light) 10.5
+   Warm glass (frame 95% over the page, product cards and image surfaces)
+     text / warm glass          10.8   text-muted (#535E56) / warm 5.2
+     primary / warm glass        9.5   danger / warm glass         5.3
+     text / charcoal-6% pill     9.7   primary / charcoal-6% pill  8.6
+   Photo overlays: ivory / ink 80%+ gradient > 9.
+   Do NOT use: white text on sage (fails), text-muted on sage in light (2.9),
+   forest/primary-green text on the dark page (1.6).
    ===================================================================== */
 
-:root {
-  color-scheme: only light;
+/* :root is dark. `.theme-dark` re-applies the dark values inside a light
+   island (e.g. a Quick View dialog whose trigger sits in a product card). */
+:root,
+.theme-dark {
+  color-scheme: dark;
 
-  /* Brand */
-  --primary: #003d28;
-  --primary-hover: #00543a;
-  --on-primary: #ffffff;
+  /* Fixed colors: the same in every theme. For photos, overlays and brand fills. */
+  --ivory: #f5f1e8;
+  --ink: #141c18;
+  --forest: #003d28;
+  --forest-hover: #00543a;
+  /* Warm beige: the "white" of the dark theme (primary pill, links, focus rings). */
+  --sand: #e9e1d0;
+  --sand-hover: #f2ecdf;
+  /* Light color of every image surface (see the warm-glass utility). */
+  --frame: #e8eee6;
+  /* Shared tone for product photos (product-tone utility): a touch warmer and
+     calmer, so they sit in the dark theme. Never opacity: products stay clear. */
+  --product-tone: sepia(0.08) saturate(0.94);
 
-  /* Sage: secondary buttons, badges, subtle highlights. Use sparingly. */
+  /* Brand: on dark, the "primary" action is the sand pill with forest text
+     (like the hero CTA). Links, active states and focus rings are sand. */
+  --primary: var(--sand);
+  --primary-hover: var(--sand-hover);
+  --on-primary: #003d28;
+
+  /* Sage: muted text, eyebrows, badges (with ink text). Use sparingly. */
   --sage: #a8b9a5;
   --sage-hover: #98ab95;
-  --sage-light: #e8eee6;
+  /* Subtle fill for hover / selected states. */
+  --sage-light: rgb(245 241 232 / 0.06);
 
   /* Surfaces */
-  --background: #f5f1e8;
-  --surface: #ffffff;
-  --border: #e2e5df;
+  --background: #141c18;
+  --surface: #1e2a23;
+  --border: rgb(245 241 232 / 0.1);
+  /* Glass: secondary buttons, inputs, frames and chips on the dark page. */
+  --glass: rgb(245 241 232 / 0.1);
+  --glass-hover: rgb(245 241 232 / 0.16);
+  --glass-border: rgb(245 241 232 / 0.15);
 
   /* Text */
-  --text: #292d29;
-  --text-muted: #5c675f; /* darkened from #68736B to pass AA on background */
+  --text: #f5f1e8;
+  --text-muted: #a8b9a5;
 
   /* Feedback: errors and sale/discount badges only */
-  --danger: #9b3b33;
-  --on-danger: #ffffff;
+  --danger: #e8958a;
+  --on-danger: #141c18;
+
+  /* Shadows: soft and dark on the dark page. */
+  --shadow-sm-value: 0 1px 2px rgb(0 0 0 / 0.25), 0 1px 3px rgb(0 0 0 / 0.2);
+  --shadow-md-value: 0 4px 12px rgb(0 0 0 / 0.3), 0 2px 4px rgb(0 0 0 / 0.2);
+  --shadow-lg-value: 0 12px 32px rgb(0 0 0 / 0.45), 0 4px 8px rgb(0 0 0 / 0.25);
+  --shadow-card-value: 0 2px 4px rgb(0 0 0 / 0.25), 0 8px 20px rgb(0 0 0 / 0.3);
+  --shadow-card-hover-value: 0 8px 16px rgb(0 0 0 / 0.3), 0 24px 48px rgb(0 0 0 / 0.5);
 
   /* Motion */
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-slow: 300ms;
+  --duration-sheen: 550ms; /* the product card reflection (.card-sheen) */
   --ease-soft: cubic-bezier(0.25, 0.8, 0.4, 1); /* a soft ease-out for state changes */
   /* What changes smoothly on hover/focus/state (never layout properties). */
   /* Written out in full on purpose: the CSS build inlines nested var() lists
@@ -55,6 +106,38 @@
   --transition-colors: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
   --transition-calm: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, opacity;
   --transition-ui: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, opacity, transform, translate, scale, rotate;
+}
+
+.theme-dark {
+  color: var(--text);
+}
+
+/* Light island: the light "Forest Luxury" palette inside one element, so
+   products and logos glow on the dark page. Used on product cards, brand
+   chips and every product-image frame. Shadows stay dark (they fall on the
+   dark page). `color` is set here because inherited text color is already
+   resolved (ivory) by the time it reaches the island. In the base layer, so
+   a utility on the same element (e.g. `warm-glass`) can still adjust a token. */
+@layer base {
+  .theme-light {
+    color-scheme: light;
+    color: var(--text);
+
+    --primary: #003d28;
+    --primary-hover: #00543a;
+    --on-primary: #ffffff;
+    --sage-light: #e8eee6;
+    --background: #f5f1e8;
+    --surface: #ffffff;
+    --border: #e2e5df;
+    --glass: rgb(41 45 41 / 0.06);
+    --glass-hover: rgb(41 45 41 / 0.1);
+    --glass-border: rgb(41 45 41 / 0.12);
+    --text: #292d29;
+    --text-muted: #5c675f;
+    --danger: #9b3b33;
+    --on-danger: #ffffff;
+  }
 }
 
 /* Header over the home hero, until the page scrolls past 80px (see "Header over the hero" below). */
@@ -84,6 +167,15 @@
   --color-text-muted: var(--text-muted);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
+  --color-glass: var(--glass);
+  --color-glass-hover: var(--glass-hover);
+  --color-glass-border: var(--glass-border);
+  --color-frame: var(--frame);
+  --color-ivory: var(--ivory);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-forest: var(--forest);
+  --color-forest-hover: var(--forest-hover);
 
   /* Fonts (loaded with next/font in layout.tsx) */
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
@@ -116,14 +208,14 @@
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
 
-  /* Soft shadows, tinted with the brand green instead of black */
+  /* Soft dark shadows (values in :root). */
   --shadow-*: initial;
-  --shadow-sm: 0 1px 2px rgb(0 61 40 / 0.05), 0 1px 3px rgb(0 61 40 / 0.04);
-  --shadow-md: 0 4px 12px rgb(0 61 40 / 0.07), 0 2px 4px rgb(0 61 40 / 0.04);
-  --shadow-lg: 0 12px 32px rgb(0 61 40 / 0.1), 0 4px 8px rgb(0 61 40 / 0.05);
+  --shadow-sm: var(--shadow-sm-value);
+  --shadow-md: var(--shadow-md-value);
+  --shadow-lg: var(--shadow-lg-value);
   /* Product cards: resting, and lifted on hover (larger, softer: closer to the user). */
-  --shadow-card: 0 2px 4px rgb(0 61 40 / 0.04), 0 8px 20px rgb(0 61 40 / 0.07);
-  --shadow-card-hover: 0 8px 16px rgb(0 61 40 / 0.05), 0 24px 48px rgb(0 61 40 / 0.13);
+  --shadow-card: var(--shadow-card-value);
+  --shadow-card-hover: var(--shadow-card-hover-value);
 
   /* Spacing: Tailwind's 4px scale (p-4 = 16px) + page width */
   --spacing: 0.25rem;
@@ -262,7 +354,7 @@
 
   ::selection {
     background-color: var(--sage);
-    color: var(--text);
+    color: var(--ink);
   }
 
   /* Every interactive element changes state smoothly: colors, background,
@@ -298,6 +390,61 @@
   }
 }
 
+/* =====================================================================
+   Warm glass: THE surface for product images and image/logo boxes
+   (product cards, Quick View, gallery, cart/checkout/order lines, search,
+   toast, category circles, brand chips): the light frame color at 95% over
+   the dark page, so it reads as warm glass. Images on it use
+   `mix-blend-multiply`, so their white background melts into it.
+   It is the composited color as a SOLID (frame 95% + ink 5%), not a
+   translucent fill: an opaque image can't blend into a see-through surface
+   (the image area would come out lighter than the card). On the flat dark
+   page the two look the same. `isolation` keeps the blend inside the box.
+   Text on it uses the light palette (add `.theme-light`); muted text is a
+   touch darker here (5.2:1 instead of 4.55).
+   ===================================================================== */
+@utility warm-glass {
+  --text-muted: #535e56;
+  background-color: color-mix(in srgb, var(--frame) 95%, var(--ink));
+  isolation: isolate;
+}
+
+/* =====================================================================
+   Product tone: every product photo in cards, Quick View and the lists
+   (cart, checkout, orders, search, toast) gets --product-tone. Inside a
+   `data-tone-scope` (ProductCard) it eases back to the true colors on hover
+   (mouse only, so a tap never leaves it stuck) or keyboard focus.
+   NOT on the product page gallery: that's where people decide, so it always
+   shows true colors. Not on logos, categories or hero photos.
+   The filter runs before mix-blend-multiply, and sepia 0.08 keeps white at
+   #FFFFFE, so white backgrounds still melt into the warm glass.
+   This owns the image's transition (filter + the hover zoom's transform).
+   Reduced motion: the global rule keeps only --transition-calm, which has
+   no `filter`, so the change is instant and the tone stays.
+   ===================================================================== */
+@utility product-tone {
+  filter: var(--product-tone);
+  transition-property: filter, transform;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-tone-scope]:hover .product-tone {
+    filter: none;
+  }
+}
+[data-tone-scope]:has(:focus-visible) .product-tone {
+  filter: none;
+}
+
+/* Horizontal scroll rows: no visible scrollbar, native swipe/trackpad/keys stay. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* The same smooth state change as interactive elements (base layer), for
    anything else that changes on hover or state: cards, frames, chips, icons. */
 @utility transition-ui {
@@ -327,12 +474,13 @@ html.motion [data-reveal="group"] > :not([data-reveal-skip]) {
    Header over the hero (home only; components/hero/Hero.tsx)
    `html.hero-header` is set by the inline head script on "/" and by the
    hero while it's mounted. The header is fixed over the full-screen image
-   and transparent; past 80px (`html.header-scrolled`, HeaderScroll) it turns
-   into the normal solid header (the white fades in on ::before). Items
-   inside the header opt in with the `over-hero:` variant (ivory text, glass
-   search), so menus and dropdowns keep their normal colors.
-   Never put a backdrop-filter or transform on the header itself: it would
-   trap the fixed mobile menu inside the header's box.
+   and transparent; past 80px (`html.header-scrolled`, HeaderScroll) the
+   dark glass fades in, the same as on every other page. Items inside the
+   header opt in with the `over-hero:` variant (glass search over the photo),
+   so menus and dropdowns keep their normal colors.
+   The glass (ink 85% + blur) lives on ::before. Never put a backdrop-filter
+   or transform on the header itself: it would trap the fixed mobile menu
+   inside the header's box.
    ===================================================================== */
 [data-site-header] {
   transition:
@@ -344,10 +492,9 @@ html.motion [data-reveal="group"] > :not([data-reveal-skip]) {
   position: absolute;
   inset: 0;
   z-index: -1;
-  opacity: 0;
-  /* Fully solid, like the header on other pages: at 95% dark text
-     scrolling underneath still showed through. */
-  background-color: var(--surface);
+  background-color: color-mix(in srgb, var(--ink) 85%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
   transition: opacity var(--duration-slow) ease-out;
   pointer-events: none;
 }
@@ -355,13 +502,12 @@ html.hero-header [data-site-header] {
   position: fixed;
   inset-inline: 0;
   top: 0;
-  background-color: transparent;
 }
 html.hero-header:not(.header-scrolled) [data-site-header] {
   border-color: transparent;
 }
-html.hero-header.header-scrolled [data-site-header]::before {
-  opacity: 1;
+html.hero-header:not(.header-scrolled) [data-site-header]::before {
+  opacity: 0;
 }
 
 /* =====================================================================
@@ -371,6 +517,64 @@ html.hero-header.header-scrolled [data-site-header]::before {
    on the card (shadow-card, hover:shadow-card-hover), so they combine with
    the focus ring.
    ===================================================================== */
+/* Veil (ProductCard's `.card-sheen`): two soft ink layers rest ON the card,
+   layer 1 from the top-left corner and layer 2 (lighter) from the
+   bottom-right, fading out before the middle so the product stays
+   recognizable. On hover or keyboard focus they slide out through their
+   corners (layer 2 60ms later) and reveal the product; on leave they slide
+   back in (layer 1 60ms later). Plain translucent overlays with no blend
+   mode, so the image's multiply blend below is untouched. Stacking: above
+   the image and surface (z-1), below the pills (z-10) and the text column
+   (z-2), so text and buttons are never dimmed. Mouse + motion only; touch
+   and reduced motion get no layers, so phones never see a covered product.
+   (No hover image swap: a fading second image blended only inside its own
+   fading wrapper, so its white background flashed as a box.) */
+.card-sheen {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card-sheen {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .card-sheen > span {
+    position: absolute;
+    inset: 0;
+    transition: translate var(--duration-sheen) var(--ease-soft);
+  }
+  .card-sheen > span:first-child {
+    transition-delay: 60ms; /* slides back in second */
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ink) 20%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 9%, transparent) 30%,
+      transparent 55%
+    );
+  }
+  .card-sheen > span:last-child {
+    background: linear-gradient(
+      315deg,
+      color-mix(in srgb, var(--ink) 15%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 7%, transparent) 30%,
+      transparent 55%
+    );
+  }
+  /* Reveal: same triggers as the product tone's true-color restore. */
+  [data-tilt-card]:is(:hover, :has(:focus-visible)) .card-sheen > span:first-child {
+    translate: -100% -100%;
+    transition-delay: 0ms;
+  }
+  [data-tilt-card]:is(:hover, :has(:focus-visible)) .card-sheen > span:last-child {
+    translate: 100% 100%;
+    transition-delay: 60ms; /* slides out second */
+  }
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .tilt-card {
     transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));

@@ -14,7 +14,7 @@ function Badge({ count, unit }: { count: number; unit: string }) {
       {/* The pill fades in once; key={count} re-mounts the number so it slides up on every change */}
       <span
         aria-hidden="true"
-        className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-fade-in items-center justify-center overflow-hidden rounded-full bg-primary px-1 text-xs font-semibold text-on-primary over-hero:bg-background over-hero:text-primary"
+        className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 animate-fade-in items-center justify-center overflow-hidden rounded-full bg-primary px-1 text-xs font-semibold text-on-primary"
       >
         <span key={count} className="block animate-count-in">
           {count > 99 ? "99+" : count}

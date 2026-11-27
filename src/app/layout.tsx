@@ -33,7 +33,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "only light",
+  colorScheme: "dark",
+  // Browser UI (mobile address bar) matches the page. Metadata can't read CSS
+  // variables, so this is a literal: keep it equal to --background in globals.css.
+  themeColor: "#141c18",
 };
 
 /**

@@ -10,7 +10,7 @@ export default function Logo({ className, tone = "light" }: { className?: string
       aria-label="FreshCart home"
       className={cn(
         "flex shrink-0 items-center gap-2 rounded-md",
-        tone === "dark" ? "text-background" : "text-primary",
+        tone === "dark" ? "text-ivory" : "text-primary",
         focusRing,
         className,
       )}

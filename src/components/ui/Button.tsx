@@ -7,9 +7,9 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
-  secondary: "bg-sage text-text hover:bg-sage-hover",
-  outline: "border border-primary text-primary hover:bg-sage-light",
-  ghost: "text-text hover:bg-sage-light hover:text-primary",
+  secondary: "bg-glass text-text ring-1 ring-inset ring-glass-border hover:bg-glass-hover",
+  outline: "border border-glass-border text-text hover:border-text-muted hover:bg-glass",
+  ghost: "text-text hover:bg-glass hover:text-primary",
 };
 
 const sizes: Record<ButtonSize, string> = {

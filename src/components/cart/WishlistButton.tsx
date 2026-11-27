@@ -2,7 +2,7 @@
 
 import { Heart } from "lucide-react";
 import { useState } from "react";
-import { cn, focusRing } from "@/lib/cn";
+import { cn, focusRing, iconChip } from "@/lib/cn";
 import { toggleWishlist, useIsWishlisted, type ProductSnapshot } from "@/lib/store";
 import { toastWishlist } from "@/lib/toast";
 
@@ -14,10 +14,13 @@ export default function WishlistButton({
   snapshot,
   className,
   iconClassName = "size-4.5",
+  chip = false,
 }: {
   snapshot: ProductSnapshot;
   className?: string;
   iconClassName?: string;
+  /** Product card: the `iconChip` look shared with the Quick View eye (subtle hover, no color switch). */
+  chip?: boolean;
 }) {
   const saved = useIsWishlisted(snapshot.productId);
   const [pop, setPop] = useState(false);
@@ -32,7 +35,8 @@ export default function WishlistButton({
       aria-pressed={saved}
       aria-label={saved ? `Remove ${snapshot.title} from wishlist` : `Save ${snapshot.title} to wishlist`}
       className={cn(
-        "flex items-center justify-center rounded-full transition-ui duration-(--duration-base) ease-out hover:text-primary motion-safe:active:scale-95",
+        "flex items-center justify-center rounded-full transition-ui duration-(--duration-base) ease-out motion-safe:active:scale-95",
+        chip ? iconChip : "hover:text-primary",
         saved ? "text-primary" : "text-text",
         focusRing,
         className,

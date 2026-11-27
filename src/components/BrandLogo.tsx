@@ -25,7 +25,7 @@ function opticalSize(aspect: number, weight: number) {
 
 /**
  * Logo card linking to the brand's products. Used on home and /brands.
- * Brands in `lib/brandLogos.ts` show an SVG logo in their real colors (always,
+ * Brands in `lib/brandLogos.ts` show a local logo (SVG or transparent PNG) in their real colors (always,
  * no hover change); the rest fall back to the API's PNG.
  * `framed` (home): the logo on a small light chip inside a soft charcoal
  * frame (6% fill, 10% border), slightly darker with a small lift on hover.
@@ -43,7 +43,7 @@ export default function BrandLogo({
   const logo = (
     <span className="relative block aspect-3/2 w-full">
       {file ? (
-        // Static SVG served as-is (unoptimized); width/height only set the ratio,
+        // Static file served as-is (unoptimized); width/height only set the ratio,
         // the style sizes it inside the box.
         <Image
           src={file.src}
@@ -73,12 +73,13 @@ export default function BrandLogo({
       className={cn("group block h-full rounded-lg", focusRing)}
     >
       {variant === "framed" ? (
-        <span className="flex h-full items-center justify-center rounded-lg bg-text/6 p-3 ring-1 ring-text/10 transition-[background-color,translate] duration-(--duration-slow) ease-out group-hover:bg-text/9 motion-safe:group-hover:-translate-y-0.5">
-          <span className="block w-full rounded-md bg-surface px-3 py-1">{logo}</span>
+        <span className="flex h-full items-center justify-center rounded-lg bg-glass p-3 ring-1 ring-glass-border transition-[background-color,translate] duration-(--duration-slow) ease-out group-hover:bg-glass-hover motion-safe:group-hover:-translate-y-0.5">
+          <span className="theme-light warm-glass block w-full rounded-md px-3 py-1">{logo}</span>
         </span>
       ) : (
-        <Card interactive className="flex h-full flex-col items-center justify-center gap-2 p-4">
-          {logo}
+        <Card interactive className="flex h-full flex-col items-center justify-center gap-3 p-3">
+          {/* Logos (many on opaque light backgrounds) always sit on a light chip. */}
+          <span className="theme-light warm-glass block w-full rounded-md px-3 py-1">{logo}</span>
           {showName && (
             <span className="text-sm font-medium text-text group-hover:text-primary">{brand.name}</span>
           )}

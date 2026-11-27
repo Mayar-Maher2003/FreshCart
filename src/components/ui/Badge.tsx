@@ -5,7 +5,7 @@ export type BadgeVariant = "neutral" | "sage" | "primary" | "danger";
 
 const variants: Record<BadgeVariant, string> = {
   neutral: "bg-sage-light text-text",
-  sage: "bg-sage text-text",
+  sage: "bg-sage text-ink",
   primary: "bg-primary text-on-primary",
   danger: "bg-danger text-on-danger", // sale / discount only
 };

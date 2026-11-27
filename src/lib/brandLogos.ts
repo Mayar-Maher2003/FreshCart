@@ -1,6 +1,12 @@
 /**
  * Brand logos shown in their real colors on home and /brands, keyed by
- * normalized API brand name. Files live in `public/logos/<key>.svg`.
+ * normalized API brand name. Files live in `public/logos/<key>.svg` (or `.png`).
+ *
+ * PNG logos (`ext: "png"`): the API's small greyscale logos, processed once
+ * (scratch tooling): upscaled 2x, the light background turned transparent
+ * (darkness → opacity), cropped to the artwork and filled with the brand's
+ * main color, or kept black at the original shading where no official
+ * color could be found (listed in CREDITS.md).
  *
  * Generated once (scratch tooling, not in the repo): svgo-optimized, then each
  * viewBox cropped to the logo's painted pixels (measured in headless Chrome),
@@ -15,7 +21,7 @@
  */
 export type BrandLogoFile = { src: string; aspect: number; weight: number };
 
-const LOGOS: Record<string, { aspect: number; weight?: number }> = {
+const LOGOS: Record<string, { aspect: number; weight?: number; ext?: "png" }> = {
   // Simple Icons
   dell: { aspect: 1, weight: 1.05 },
   lenovo: { aspect: 2.993, weight: 0.95 },
@@ -53,6 +59,26 @@ const LOGOS: Record<string, { aspect: number; weight?: number }> = {
   chicco: { aspect: 1.781, weight: 1.1 },
   lipton: { aspect: 1.006, weight: 1.2 },
   persil: { aspect: 3.006, weight: 0.9 },
+  reserved: { aspect: 9.085 },
+  // API logos, processed to PNG (tinted with the brand color, or kept black)
+  abuauf: { aspect: 3.924, weight: 1.15, ext: "png" },
+  aldaha: { aspect: 1.526, weight: 1.1, ext: "png" },
+  andora: { aspect: 2.117, ext: "png" },
+  ariel: { aspect: 0.9, weight: 1.15, ext: "png" },
+  babyjoy: { aspect: 3, ext: "png" },
+  bourjois: { aspect: 5.712, weight: 1.1, ext: "png" },
+  crystal: { aspect: 2.914, weight: 1, ext: "png" },
+  downy: { aspect: 1.688, weight: 1.15, ext: "png" },
+  essence: { aspect: 2.71, ext: "png" },
+  finebaby: { aspect: 1.797, weight: 1.2, ext: "png" },
+  fresh: { aspect: 3.784, weight: 1, ext: "png" },
+  kemei: { aspect: 3.593, ext: "png" },
+  mienta: { aspect: 3.95, weight: 0.95, ext: "png" },
+  molfix: { aspect: 1.224, weight: 1.1, ext: "png" },
+  oxi: { aspect: 1.596, ext: "png" },
+  pampers: { aspect: 1.734, weight: 1.2, ext: "png" },
+  rihana: { aspect: 2.084, ext: "png" },
+  tornado: { aspect: 6.919, weight: 0.9, ext: "png" },
 };
 
 /** "SONY", "Black + Decker" → "sony", "blackdecker" */
@@ -61,5 +87,5 @@ const normalize = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "")
 export function getBrandLogo(name: string): BrandLogoFile | undefined {
   const key = normalize(name);
   const logo = LOGOS[key];
-  return logo && { src: `/logos/${key}.svg`, aspect: logo.aspect, weight: logo.weight ?? 1 };
+  return logo && { src: `/logos/${key}.${logo.ext ?? "svg"}`, aspect: logo.aspect, weight: logo.weight ?? 1 };
 }

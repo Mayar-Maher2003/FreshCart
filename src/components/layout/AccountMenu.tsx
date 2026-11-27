@@ -76,7 +76,7 @@ function UserMenu({ name }: { name: string }) {
         aria-expanded={open}
         aria-controls={menuId}
         aria-haspopup="true"
-        className={cn(iconButton, "items-center gap-2 lg:px-3", open && "bg-sage-light text-primary over-hero:bg-surface/15")}
+        className={cn(iconButton, "items-center gap-2 lg:px-3", open && "bg-sage-light text-primary over-hero:bg-ivory/15")}
       >
         <User aria-hidden="true" className="size-5.5" />
         {/* Laptop+: show who's logged in so the menu (with Log out) is easy to find */}

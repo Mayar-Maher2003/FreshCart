@@ -50,8 +50,8 @@ function Links({ variant, onNavigate, location }: NavLinksProps & { location: Lo
                       "px-3 py-2 text-sm",
                       active && "bg-sage-light",
                       // Over the home hero: ivory, glass for hover and the current page.
-                      "over-hero:text-background over-hero:hover:bg-surface/15",
-                      active && "over-hero:bg-surface/15",
+                      "over-hero:text-ivory over-hero:hover:bg-ivory/15",
+                      active && "over-hero:bg-ivory/15",
                     )
                   : cn("px-4 py-3 text-base hover:bg-sage-light", active && "bg-sage-light"),
               )}

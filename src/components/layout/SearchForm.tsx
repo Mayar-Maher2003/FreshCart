@@ -176,11 +176,11 @@ function SearchBox({ keyword = "" }: { keyword?: string }) {
           aria-activedescendant={visible && active >= 0 ? optionId(active) : undefined}
           autoComplete="off"
           placeholder="Search for products"
-          icon={<Search className="over-hero:text-background" />}
+          icon={<Search className="over-hero:text-ivory" />}
           className={cn(
-            "h-10 rounded-full bg-background text-sm",
+            "h-10 rounded-full text-sm",
             // Over the home hero: a glass field with ivory text.
-            "over-hero:border-surface/30 over-hero:bg-surface/15 over-hero:text-background over-hero:backdrop-blur-md over-hero:placeholder:text-background",
+            "over-hero:border-ivory/30 over-hero:bg-ivory/15 over-hero:text-ivory over-hero:backdrop-blur-md over-hero:placeholder:text-ivory",
           )}
         />
 
@@ -241,8 +241,8 @@ function SearchBox({ keyword = "" }: { keyword?: string }) {
                   onPointerMove={() => setActive(i)}
                   className={option}
                 >
-                  <span className="relative size-12 shrink-0 overflow-hidden rounded-md bg-background">
-                    <Image src={item.image} alt="" fill sizes="48px" className="object-contain p-1 mix-blend-multiply" />
+                  <span className="relative size-12 shrink-0 overflow-hidden rounded-md warm-glass">
+                    <Image src={item.image} alt="" fill sizes="48px" className="product-tone object-contain p-1 mix-blend-multiply" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm text-text">

@@ -32,7 +32,7 @@ export default function ActiveFilters({ filters, names }: { filters: ProductFilt
           scroll={false}
           aria-label={`Remove filter: ${chip.label}`}
           className={cn(
-            "inline-flex h-9 items-center gap-1.5 rounded-full bg-sage px-3 text-sm font-medium text-text transition-ui hover:bg-sage-hover",
+            "inline-flex h-9 items-center gap-1.5 rounded-full bg-sage px-3 text-sm font-medium text-ink transition-ui hover:bg-sage-hover",
             focusRing,
           )}
         >

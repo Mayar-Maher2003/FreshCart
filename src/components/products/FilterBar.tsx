@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Tag } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import Button from "@/components/ui/Button";
+import ScrollRow from "@/components/ui/ScrollRow";
 import { cn, focusRing } from "@/lib/cn";
 import { SHOW_DISCOUNTS } from "@/lib/config";
 import {
@@ -103,12 +104,14 @@ export default function FilterBar({ filters, categories, brands }: FilterBarProp
   const hasPrice = filters.minPrice !== undefined || filters.maxPrice !== undefined;
 
   return (
+    <ScrollRow className="-mx-4 sm:mx-0" label="filters">
     <div
       role="group"
       aria-label="Filter products"
       // Sideways chip swipes stay native; vertical wheel still scrolls the page smoothly.
       data-lenis-prevent-horizontal
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+      data-scroll-row
+      className="flex gap-2 overflow-x-auto px-4 py-1 scrollbar-none sm:flex-wrap sm:overflow-visible sm:px-0"
     >
       <FilterChip label={selectedCategory?.name ?? "Category"} active={!!selectedCategory}>
         {(close) => (
@@ -213,5 +216,6 @@ export default function FilterBar({ filters, categories, brands }: FilterBarProp
         </Link>
       )}
     </div>
+    </ScrollRow>
   );
 }

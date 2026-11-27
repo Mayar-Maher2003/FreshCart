@@ -43,7 +43,7 @@ function OptionLink({
       scroll={false}
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "flex min-h-11 items-center justify-between gap-3 rounded-md px-3 text-sm transition-colors hover:bg-sage-light",
+        "flex min-h-11 items-center justify-between gap-3 rounded-md px-3 text-sm transition-ui hover:bg-sage-light",
         focusRing,
         selected ? "font-semibold text-primary" : "text-text",
       )}

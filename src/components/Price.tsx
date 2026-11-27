@@ -18,14 +18,18 @@ export default function Price({
 }: {
   price: number;
   priceAfterDiscount?: number;
-  /** md: cards · lg: Quick View · xl: product page */
-  size?: "md" | "lg" | "xl";
+  /** md: compact rows · card: product cards (larger, bold) · lg: Quick View · xl: product page */
+  size?: "md" | "card" | "lg" | "xl";
   showBadge?: boolean;
   className?: string;
 }) {
   const onSale = isOnSale(price, priceAfterDiscount);
-  const current = cn("font-semibold text-text", { md: "text-base", lg: "text-2xl", xl: "text-3xl" }[size]);
-  const old = cn("text-text-muted", size === "md" ? "text-xs" : "text-base");
+  const current = cn(
+    // card: bold primary; one size smaller on narrow cards (the card is an @container).
+    size === "card" ? "font-bold text-primary" : "font-semibold text-text",
+    { md: "text-base", card: "text-base @[14rem]:text-lg", lg: "text-2xl", xl: "text-3xl" }[size],
+  );
+  const old = cn("text-text-muted", size === "md" || size === "card" ? "text-xs" : "text-base");
 
   return (
     <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", className)}>

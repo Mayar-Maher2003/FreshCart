@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import BrandLogo from "@/components/BrandLogo";
 import CategoryRow, { CategoryRowSkeleton } from "@/components/CategoryRow";
-import AutoPlaySlider from "@/components/heroSwiper";
+import Hero from "@/components/hero/Hero";
 import PageTransition from "@/components/motion/PageTransition";
 import Reveal from "@/components/motion/Reveal";
 import ProductGrid, { ProductGridSkeleton } from "@/components/ProductGrid";
@@ -25,11 +25,11 @@ const idOf = (categories: Category[], slug: string) =>
 
 /* ------------------------------- Sections ------------------------------- */
 
-async function Hero() {
+async function HeroSection() {
   const categories = await loadCategories();
   const link = (slug: string) => productsHref({ category: idOf(categories, slug) });
   return (
-    <AutoPlaySlider
+    <Hero
       links={{
         fashion: link("women's-fashion"),
         electronics: link("electronics"),
@@ -46,13 +46,13 @@ async function Categories() {
   if (categories.length === 0) return null;
   return (
     <section>
-      <SectionHeader title="Shop by category" href="/categories" linkLabel="All categories" />
+      <SectionHeader align="center" eyebrow="Explore" title="Shop by category" href="/categories" linkLabel="All categories" />
       <CategoryRow categories={categories} />
     </section>
   );
 }
 
-async function ProductSection({ title, filters }: { title: string; filters: ProductFilters }) {
+async function ProductSection({ eyebrow, title, filters }: { eyebrow: string; title: string; filters: ProductFilters }) {
   let products;
   try {
     products = (await getProducts({ ...filters, limit: 8 })).data;
@@ -63,19 +63,20 @@ async function ProductSection({ title, filters }: { title: string; filters: Prod
 
   return (
     <section>
-      <SectionHeader title={title} href={productsHref(filters)} />
+      <SectionHeader align="center" eyebrow={eyebrow} title={title} href={productsHref(filters)} />
       <ProductGrid products={products} />
     </section>
   );
 }
 
 /** Category sections resolve their ids from the API, so nothing is hardcoded. */
-async function CategorySection({ title, slug }: { title: string; slug: string }) {
+async function CategorySection({ eyebrow, title, slug }: { eyebrow: string; title: string; slug: string }) {
   const id = idOf(await loadCategories(), slug);
   if (!id) return null;
-  return <ProductSection title={title} filters={{ category: id }} />;
+  return <ProductSection eyebrow={eyebrow} title={title} filters={{ category: id }} />;
 }
 
+/** Each logo on its light chip inside a soft charcoal frame (the API logos have light backgrounds). */
 async function Brands() {
   let brands;
   try {
@@ -85,7 +86,7 @@ async function Brands() {
   }
   return (
     <section>
-      <SectionHeader title="Popular brands" href="/brands" linkLabel="All brands" />
+      <SectionHeader align="center" eyebrow="Trusted" title="Brands we love" href="/brands" linkLabel="All brands" />
       <Reveal
         as="ul"
         stagger
@@ -93,8 +94,8 @@ async function Brands() {
         className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible"
       >
         {brands.map((brand) => (
-          <li key={brand._id} className="w-32 shrink-0 snap-start lg:w-auto">
-            <BrandLogo brand={brand} />
+          <li key={brand._id} className="w-36 shrink-0 snap-start lg:w-auto">
+            <BrandLogo brand={brand} variant="framed" />
           </li>
         ))}
       </Reveal>
@@ -118,32 +119,26 @@ export default function HomePage() {
     <PageTransition>
       <h1 className="sr-only">FreshCart: shop fashion, electronics, beauty and more</h1>
 
-      {/* Streams in with the category links; the skeleton keeps the space. */}
-      <Suspense
-        fallback={
-          <Container className="py-6">
-            <Skeleton className="h-82 rounded-xl md:h-102" />
-          </Container>
-        }
-      >
-        <Hero />
+      {/* Streams in with the category links; the dark block keeps the space (and the ivory header readable). */}
+      <Suspense fallback={<div className="h-svh min-h-[32rem] bg-primary short:min-h-[25rem]" />}>
+        <HeroSection />
       </Suspense>
 
-      <Container className="flex flex-col gap-14 py-8 md:gap-16">
+      <Container className="flex flex-col gap-16 py-12 md:gap-20 md:py-16">
         <Suspense fallback={<CategoryRowSkeleton />}>
           <Categories />
         </Suspense>
 
         <Suspense fallback={<SectionSkeleton />}>
-          <ProductSection title="New arrivals" filters={{ sort: "-createdAt" }} />
+          <ProductSection eyebrow="Just in" title="New arrivals" filters={{ sort: "-createdAt" }} />
         </Suspense>
 
         <Suspense fallback={<SectionSkeleton />}>
-          <CategorySection title="Electronics" slug="electronics" />
+          <CategorySection eyebrow="Well connected" title="Electronics" slug="electronics" />
         </Suspense>
 
         <Suspense fallback={<SectionSkeleton />}>
-          <CategorySection title="Women's fashion" slug="women's-fashion" />
+          <CategorySection eyebrow="For her" title="Women's fashion" slug="women's-fashion" />
         </Suspense>
 
         <Suspense fallback={<SectionSkeleton />}>

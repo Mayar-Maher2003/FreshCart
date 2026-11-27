@@ -18,6 +18,7 @@ export type ProductFilters = {
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
+/** 12 = full rows at 2, 3 and 4 columns. */
 export const PAGE_SIZE = 12;
 
 export const SORT_OPTIONS: { value: ProductSort; label: string }[] = [

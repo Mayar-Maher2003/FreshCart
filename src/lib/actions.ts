@@ -1,6 +1,12 @@
 "use server";
 
-import { getProduct, isValidId } from "./api";
+import { getProduct, getSearchIndex, isValidId } from "./api";
+import type { SearchItem } from "./search";
+
+/** The catalog as small search rows (cached). The header search loads it once, then filters locally. */
+export async function loadSearchIndex(): Promise<SearchItem[]> {
+  return getSearchIndex();
+}
 import type { Product } from "./types";
 
 /**

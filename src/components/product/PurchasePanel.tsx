@@ -8,7 +8,7 @@ import Price from "@/components/Price";
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { add, type ProductSnapshot } from "@/lib/store";
-import { showToast } from "@/lib/toast";
+import { toastForAddLimit } from "@/lib/toast";
 
 const LOW_STOCK = 10;
 
@@ -33,8 +33,9 @@ export default function PurchasePanel({ snapshot }: { snapshot: ProductSnapshot 
 
   const buyNow = () => {
     const result = add(snapshot, quantity);
-    if (result.status === "out-of-stock") return showToast("This item is out of stock");
-    if (result.status === "capped") showToast(`Only ${result.quantity} available. Your cart has ${result.quantity}.`);
+    // No flight or pop-up: the cart page opens right away.
+    if (result.status === "out-of-stock") return toastForAddLimit(result);
+    if (result.status === "capped") toastForAddLimit(result);
     router.push("/cart");
   };
 

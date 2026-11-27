@@ -20,12 +20,12 @@ Read @AGENTS.md too: this Next.js version has breaking changes, so check
 - **Next.js 16.4** (App Router, Turbopack) with `cacheComponents` + `partialPrefetching` on:
   - Runtime data (`cookies()`, `searchParams`, `usePathname`, `useSearchParams`) must be inside `<Suspense>`.
   - Data caching uses `"use cache"` + `cacheLife()`.
-  - `new Date()` / `Date.now()` during render breaks prerender: in a Client Component it aborts the Suspense boundary (client render, React error #419). Keep time/random/browser-only work in effects. The hero creates Swiper in an effect for this reason (Swiper React reads the time during render).
+  - `new Date()` / `Date.now()` during render breaks prerender: in a Client Component it aborts the Suspense boundary (client render, React error #419). Keep time/random/browser-only work in effects. The hero's GSAP slider starts in an effect for this reason (the first slide is server-rendered).
   - Route protection lives in `src/proxy.ts` (Next 16 renamed middleware to proxy).
   - `error.tsx` gets a `retry` prop.
 - **React 19.3**, **TypeScript**, **Tailwind v4** (configured in CSS, no tailwind.config). Path alias `@/*` → `src/*`.
-- Icons: `lucide-react` only. `swiper` is used only by the home hero.
-- Motion: `lenis` (smooth scroll), `gsap` + ScrollTrigger + `@gsap/react` (reveals, hero parallax), React `<ViewTransition>` (page crossfade, image morph). No config flag needed in 16.4.
+- Icons: `lucide-react` only.
+- Motion: `lenis` (smooth scroll), `gsap` + ScrollTrigger + `@gsap/react` (reveals, hero slider + parallax), React `<ViewTransition>` (page crossfade, image morph). No config flag needed in 16.4.
 - API: `NEXT_PUBLIC_API_URL=https://ecommerce.routemisr.com/api/v1` in `.env.local`.
 
 ## Folder map
@@ -38,8 +38,8 @@ src/app/cart|wishlist/     guest + account cart and wishlist
 src/app/checkout/          one-page checkout (+ success/); /allorders redirects to success (next.config)
 src/app/orders/            the user's orders (expandable cards)
 src/proxy.ts               cookie check for /checkout, /orders, /account → /login?redirect=; strips ?offers while discounts are off
-src/components/ui/         Button (+buttonStyles), Input, Badge, Card, Container, Skeleton, Dialog
-src/components/            ProductCard, ProductGrid, Price, Stars, SectionHeader, CategoryRow, BrandLogo, Toaster
+src/components/ui/         Button (+buttonStyles), Input, Badge, Card, Container, Skeleton, Dialog, Spinner, BrandLoader
+src/components/            ProductCard, ProductGrid, Price, Stars, SectionHeader, CategoryRow (+CategoryMarquee), BrandLogo, Toaster
 src/components/product/    Gallery, QuickView, PurchasePanel, ReviewList, Breadcrumb, Description
 src/components/products/   FilterBar, FilterChip, ActiveFilters, Pagination (/products)
 src/components/cart/       AddToCartButton, WishlistButton, QuantityStepper, CartView, WishlistView
@@ -47,7 +47,7 @@ src/components/auth/       LoginForm, SignupForm, ForgotPasswordForm, FormParts,
 src/components/checkout/   CheckoutForm (address, payment, summary), CartRefresh
 src/components/orders/     OrderCard
 src/components/layout/     Header, AccountMenu, MobileMenu, NavLinks, SearchForm, CountBadges, SessionBridge/Sync
-src/components/motion/     SmoothScroll (Lenis, anchors, scroll-to-top), Reveal (the only scroll animation), PageTransition
+src/components/motion/     SmoothScroll (Lenis, anchors, scroll-to-top), Reveal (the only scroll animation), PageTransition, IntroLoader
 src/lib/api.ts             public, cached catalog API + apiRequest() (low-level)
 src/lib/types.ts           API response types
 src/lib/productParams.ts   /products URL filters: parseFilters, productsHref, sort/price options
@@ -62,7 +62,9 @@ src/lib/orders.ts          server-only: loadCheckout (cart + stock fixes, addres
 src/lib/checkout-actions.ts "use server": placeOrder (cash order or card checkout session)
 src/lib/orderFormat.ts     order display helpers (date, payment label, address)
 src/lib/validation.ts      shared form rules (browser + server), normalizePhone, safeRedirect
-src/lib/motion.ts           GSAP setup, Lenis instance, MOTION settings, arrival flag, markMorph (shared image name)
+src/lib/motion.ts           GSAP setup, Lenis instance, MOTION settings, arrival flag, markMorph (shared image name), useReducedMotion
+src/lib/fly.ts             flyToCart (dots from the button's cart icon → [data-cart-target]), useCartFlying (badge waits for the last dot)
+src/lib/search.ts          shared keyword matching (getProducts + header instant search), SearchItem
 src/lib/toast.ts, cn.ts (cn + focusRing), format.ts (formatPrice, discountPercent)
 ```
 
@@ -127,6 +129,20 @@ Rules:
   - After a client navigation, on-screen reveals show at once (the crossfade is the arrival animation).
   - Inner scroll areas need `data-lenis-prevent` (vertical) or `data-lenis-prevent-horizontal` (sideways rows). Dialogs pause Lenis.
   - Product image morph: `MorphLink` names the clicked `[data-morph]` image `product-hero`; the product page gallery strip has the same name.
+  - Fly to cart: only `AddToCartButton` sends dots (not Buy Now, not the heart). Dots 1 to n-1 kick the header icon, the last one bounces it and updates the counter, and the "Added" pop-up shows once that bounce settles. All timings derive from the constants in `fly.ts`.
+  - Pop-ups: compact pills, `showToast(title, {kind, srText, image, action, duration})`, stacked (max 3, newest on top, the same message replaces itself). Durations 2.5s (errors 4s). Desktop: in from the right edge; mobile: down from the top. The stack is a manual popover, and while a modal is open it's portalled into that dialog so it stays clickable.
+  - Marquees: the top bar is pure CSS; categories use `gsap.ticker` with copies marked `aria-hidden` + `inert`. Both are static with reduced motion.
+  - Intro: the head script sets `html.intro` once per session (`sessionStorage freshcart:intro`); a CSS cap hides it after 1.2s.
+  - Product cards: `TiltCard` (lift, scale, cursor tilt; CSS in `.tilt-card`, desktop + motion only) and `HoverImage` (`images[0]`, loaded on first hover). Grids are 2/3/4 columns; home and "You may also like" show 8, /products 12 per page.
+  - /categories: full-image cards. Most API category images have a label baked into the bottom, so the image box is 118% tall (the label falls outside the card). The gradient is AA-checked up to about 40% of the card height.
+  - Home hero (`components/hero/Hero.tsx`): full-screen (`h-svh`) GSAP slider (6s per slide, 1.2s crossfade, Ken Burns, "01 / 04" counter with a progress line, arrows and swipe). It pauses when the tab is hidden or the hero is off screen.
+  - Transparent header on home only: `html.hero-header` (set by the head script on "/" and by the hero while mounted) makes the header fixed and transparent. `html.header-scrolled` (past 80px, `HeaderScroll`) fades in a fully solid white `::before` (95% still showed text underneath). Header items opt in with the `over-hero:` variant; never put it on dropdown/menu contents. Hero images in `public/assets/` are 2400px-wide AVIFs under 300 KB, from Pexels (sources in `CREDITS.md`; electronics is still a portrait photo), each with a `focus` point for the crop. Text and controls: the button ends 120px above the bottom, the controls sit 32px from it, and the `short:` variant (height < 700px) tightens spacing.
+  - Replacing an image under the same name: clear BOTH `.next/dev/cache/images` (used by `next dev`) and `.next/cache/images` (used by `next build`/`start`). Optimized images are cached by URL, width and quality, not by file content, so stale copies keep being served otherwise. Then re-check the `focus` points.
+  - Home: the hero, then light sections on ivory (categories, new arrivals, electronics, women's fashion, brands), then the footer: one row, site-wide (ivory `background` with a `sage` top border, primary 12px uppercase text; © year, Shop · Categories · Brands · My orders, "All rights reserved"; stacked on mobile, dots hidden there). No personal name or link in it. Home sections use `SectionHeader align="center"`: eyebrow, the title between two `border` lines, and "View all" below. `SectionHeader` also takes `tone="dark"`. `Eyebrow` is also used on the /categories and /brands titles.
+  - `BrandLogo variant="framed"` (home): the logo on a white chip inside a charcoal frame (6% fill, 10% border), because API logos are opaque with light backgrounds. `Logo` also takes `tone="dark"` (ivory), currently unused.
+  - ProductCard ("framed editorial"): white card with `p-2`, image as an inset `sage-light` frame with the category pill top-left. Below it: Fraunces title, a "★ 4.2 · 59 reviews" line, price (bold primary), and the `AddToCartButton appearance="pill"`. The card is an `@container`, so the pill is icon-only under 14rem (tablet and phones). On a mouse, "Quick view" is a glass pill over a primary gradient (`QuickView trigger="pill"`); touch keeps the eye under the heart. The wishlist passes `actions`, shown under the price row.
+  - Smooth state changes are defined once in `globals.css`. A zero-specificity base rule gives every interactive element (`a`, `button`, inputs, `[role=button|option|menuitem]`, `[tabindex]`) the `--transition-ui` list (colors, background, border, box-shadow so focus rings fade, opacity, transforms; never layout) at `--duration-base` with `--ease-soft`. Use the `transition-ui` utility for anything else that changes on hover, not `transition-colors`, which drops box-shadow. Links that GSAP animates (`[data-hero-item]`, reveal children) transition colors only. Reduced motion keeps color, shadow and opacity fades and drops movement. Write each property list out in full: nested `var()` lists got inlined and dropped by the CSS build.
+  - Infinite CSS animations need `motion-reduce:animate-none`: the global reduced-motion rule shortens durations, which makes a looping animation flicker.
 
 ## API quirks (verified with curl)
 - **Page size is capped at 50.** Use `fetchAll()` for full lists (brands 54, subcategories 60, products 56).

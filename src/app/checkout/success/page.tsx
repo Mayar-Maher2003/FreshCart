@@ -8,7 +8,7 @@ import PageTransition from "@/components/motion/PageTransition";
 import { buttonStyles } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
-import Skeleton from "@/components/ui/Skeleton";
+import BrandLoader from "@/components/ui/BrandLoader";
 import { formatPrice } from "@/lib/format";
 import { addressLine, paymentLabel } from "@/lib/orderFormat";
 import { getMyOrders } from "@/lib/orders";
@@ -122,22 +122,16 @@ async function SuccessContent({ searchParams }: { searchParams: SearchParams }) 
   );
 }
 
-function SuccessSkeleton() {
-  return (
-    <div className="flex flex-col items-center gap-3" aria-busy="true">
-      <Skeleton className="size-16 rounded-full" />
-      <Skeleton className="h-9 w-64" />
-      <Skeleton className="h-4 w-72" />
-      <Skeleton className="mt-4 h-48 w-full max-w-md rounded-lg" />
-    </div>
-  );
+/** A card order can take a few seconds to appear (findOrder retries). */
+function SuccessLoading() {
+  return <BrandLoader label="Confirming your order…" className="min-h-80 justify-center" />;
 }
 
 export default function CheckoutSuccessPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <PageTransition>
       <Container className="py-12 md:py-16">
-        <Suspense fallback={<SuccessSkeleton />}>
+        <Suspense fallback={<SuccessLoading />}>
           <SuccessContent searchParams={searchParams} />
         </Suspense>
       </Container>

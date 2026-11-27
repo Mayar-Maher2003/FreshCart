@@ -150,7 +150,7 @@ export default function Dialog({
           onClick={onClose}
           aria-label="Close"
           className={cn(
-            "absolute right-3 top-3 z-10 flex size-10 items-center justify-center rounded-full bg-surface text-text-muted transition-colors hover:bg-sage-light hover:text-text",
+            "absolute right-3 top-3 z-10 flex size-10 items-center justify-center rounded-full bg-surface text-text-muted transition-ui hover:bg-sage-light hover:text-text",
             focusRing,
             closeClassName,
           )}

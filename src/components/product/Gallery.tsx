@@ -112,7 +112,7 @@ export default function Gallery({
                 aria-label={`Show image ${i + 1}`}
                 aria-current={i === active ? "true" : undefined}
                 className={cn(
-                  "relative block size-16 overflow-hidden rounded-md border-2 bg-sage-light transition-colors sm:size-20",
+                  "relative block size-16 overflow-hidden rounded-md border-2 bg-sage-light transition-ui sm:size-20",
                   focusRing,
                   i === active ? "border-primary" : "border-transparent hover:border-sage",
                 )}
@@ -129,7 +129,7 @@ export default function Gallery({
 
 const thumbClass = (selected: boolean) =>
   cn(
-    "relative block aspect-square w-full overflow-hidden rounded-md border-2 bg-sage-light transition-colors",
+    "relative block aspect-square w-full overflow-hidden rounded-md border-2 bg-sage-light transition-ui",
     focusRing,
     selected ? "border-primary" : "border-transparent hover:border-sage",
   );

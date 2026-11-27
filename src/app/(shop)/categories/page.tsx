@@ -1,17 +1,94 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import SubcategoryList from "@/components/SubcategoryList";
-import Card from "@/components/ui/Card";
+import { Eyebrow } from "@/components/SectionHeader";
 import Container from "@/components/ui/Container";
 import { getCategories, getSubCategories } from "@/lib/api";
 import { cn, focusRing } from "@/lib/cn";
-import type { SubCategory } from "@/lib/types";
+import type { Category, SubCategory } from "@/lib/types";
 import PageTransition from "@/components/motion/PageTransition";
 import Reveal from "@/components/motion/Reveal";
 
 export const metadata: Metadata = { title: "Categories" };
+
+/** Subcategory pills shown on a card; the rest are summed up as "+N". */
+const MAX_PILLS = 3;
+
+const pill = cn(
+  "relative z-10 rounded-full bg-surface/15 px-3 py-1.5 text-xs font-medium text-background ring-1 ring-surface/20 backdrop-blur-md",
+  "transition-ui duration-(--duration-base) hover:bg-surface/25",
+  focusRing,
+);
+
+type Sub = Pick<SubCategory, "_id" | "name">;
+
+/**
+ * Full-image card: the photo fills it, a dark gradient from the bottom keeps
+ * the ivory text readable (AA checked over a white image up to ~40% of the
+ * card height, where the pills end), "Shop now" opens the category.
+ */
+function CategoryCard({ category, subs }: { category: Category; subs: Sub[] }) {
+  const href = `/products?category=${category._id}`;
+  const shown = subs.slice(0, MAX_PILLS);
+  const more = subs.length - shown.length;
+
+  return (
+    <article className="group relative isolate flex aspect-4/5 flex-col justify-end overflow-hidden rounded-xl bg-primary shadow-card">
+      {/* Taller than the card and anchored to the top: the label baked into
+          the bottom of most API images falls outside the card. */}
+      <div className="absolute inset-x-0 top-0 -z-10 h-[118%]">
+        <Image
+          src={category.image}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-106"
+        />
+      </div>
+      {/* Charcoal → deep green, transparent at the top. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-linear-to-t from-text/95 via-primary/80 via-50% to-transparent to-85%"
+      />
+
+      <div className="flex flex-col gap-3 p-5">
+        <h2 className="font-heading text-3xl leading-tight text-background">{category.name}</h2>
+
+        {subs.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label={`${category.name} subcategories`}>
+            {shown.map((sub) => (
+              <li key={sub._id}>
+                <Link href={`/products?subcategory=${sub._id}`} className={cn(pill, "block")}>
+                  {sub.name}
+                </Link>
+              </li>
+            ))}
+            {more > 0 && (
+              <li>
+                <Link href={href} aria-label={`${more} more in ${category.name}`} className={cn(pill, "block")}>
+                  +{more}
+                </Link>
+              </li>
+            )}
+          </ul>
+        )}
+
+        {/* Stretched: the whole card opens the category (the pills sit above it). */}
+        <Link
+          href={href}
+          className={cn(
+            "mt-1 flex h-11 w-full items-center justify-center rounded-full bg-surface text-sm font-semibold text-primary shadow-sm",
+            "transition-ui duration-(--duration-base) hover:bg-background",
+            "after:absolute after:inset-0 after:content-['']",
+            focusRing,
+          )}
+        >
+          Shop now<span className="sr-only">: {category.name}</span>
+        </Link>
+      </div>
+    </article>
+  );
+}
 
 export default async function CategoriesPage() {
   const [categories, subcategories] = await Promise.all([
@@ -19,7 +96,7 @@ export default async function CategoriesPage() {
     getSubCategories().then((r) => r.data).catch((): SubCategory[] => []),
   ]);
 
-  const subsOf = (categoryId: string) =>
+  const subsOf = (categoryId: string): Sub[] =>
     subcategories
       .filter((s) => s.category === categoryId)
       .sort((a, b) => a.name.localeCompare(b.name))
@@ -28,47 +105,16 @@ export default async function CategoriesPage() {
   return (
     <PageTransition>
       <Container className="py-8">
+        <Eyebrow className="mb-2">Browse</Eyebrow>
         <h1 className="mb-2 text-3xl md:text-4xl">Categories</h1>
         <p className="mb-8 text-text-muted">Pick a category, or jump straight to what you need.</p>
 
-        {/* items-start: expanding one card doesn't stretch its row */}
-        <Reveal as="ul" stagger className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category) => {
-            const href = `/products?category=${category._id}`;
-            const subs = subsOf(category._id);
-            return (
-              <li key={category._id}>
-                <Card className="group overflow-hidden">
-                  <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block aspect-4/3 overflow-hidden bg-sage-light">
-                    <Image
-                      src={category.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-(--duration-slow) group-hover:scale-105"
-                    />
-                  </Link>
-
-                  <div className="flex flex-col gap-3 p-5">
-                    <h2 className="text-xl">
-                      <Link
-                        href={href}
-                        className={cn("inline-flex items-center gap-2 rounded-sm hover:text-primary", focusRing)}
-                      >
-                        {category.name}
-                        <ArrowRight
-                          aria-hidden="true"
-                          className="size-4 text-primary transition-transform group-hover:translate-x-0.5"
-                        />
-                      </Link>
-                    </h2>
-
-                    {subs.length > 0 && <SubcategoryList subs={subs} categoryName={category.name} />}
-                  </div>
-                </Card>
-              </li>
-            );
-          })}
+        <Reveal as="ul" stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((category) => (
+            <li key={category._id}>
+              <CategoryCard category={category} subs={subsOf(category._id)} />
+            </li>
+          ))}
         </Reveal>
       </Container>
     </PageTransition>

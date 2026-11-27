@@ -4,6 +4,7 @@ import { Heart } from "lucide-react";
 import { useState } from "react";
 import { cn, focusRing } from "@/lib/cn";
 import { toggleWishlist, useIsWishlisted, type ProductSnapshot } from "@/lib/store";
+import { toastWishlist } from "@/lib/toast";
 
 /**
  * Heart that fills softly when the product is saved, with a small pop.
@@ -26,12 +27,12 @@ export default function WishlistButton({
       type="button"
       onClick={() => {
         if (!saved) setPop(true);
-        toggleWishlist(snapshot);
+        toastWishlist(snapshot, toggleWishlist(snapshot));
       }}
       aria-pressed={saved}
       aria-label={saved ? `Remove ${snapshot.title} from wishlist` : `Save ${snapshot.title} to wishlist`}
       className={cn(
-        "flex items-center justify-center rounded-full transition-[color,background-color,scale] duration-(--duration-base) ease-out hover:text-primary motion-safe:active:scale-95",
+        "flex items-center justify-center rounded-full transition-ui duration-(--duration-base) ease-out hover:text-primary motion-safe:active:scale-95",
         saved ? "text-primary" : "text-text",
         focusRing,
         className,

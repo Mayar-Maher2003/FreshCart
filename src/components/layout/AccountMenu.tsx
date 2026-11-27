@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LogOut, Package, User } from "lucide-react";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
-import { cn, focusRing } from "@/lib/cn";
+import { cn, focusRing, overHeroIcon } from "@/lib/cn";
 import { logOut, useSession } from "@/lib/store";
 
 const iconButton = cn(
-  "relative flex rounded-full p-2.5 text-text transition-colors hover:bg-sage-light hover:text-primary",
+  "relative flex rounded-full p-2.5 text-text transition-ui hover:bg-sage-light hover:text-primary",
+  overHeroIcon,
   focusRing,
 );
 /** Pages that need an account (keep in sync with src/proxy.ts). */
@@ -62,7 +63,7 @@ function UserMenu({ name }: { name: string }) {
   };
 
   const item = cn(
-    "flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm text-text transition-colors hover:bg-sage-light hover:text-primary",
+    "flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm text-text transition-ui hover:bg-sage-light hover:text-primary",
     focusRing,
   );
 
@@ -75,7 +76,7 @@ function UserMenu({ name }: { name: string }) {
         aria-expanded={open}
         aria-controls={menuId}
         aria-haspopup="true"
-        className={cn(iconButton, "items-center gap-2 lg:px-3", open && "bg-sage-light text-primary")}
+        className={cn(iconButton, "items-center gap-2 lg:px-3", open && "bg-sage-light text-primary over-hero:bg-surface/15")}
       >
         <User aria-hidden="true" className="size-5.5" />
         {/* Laptop+: show who's logged in so the menu (with Log out) is easy to find */}

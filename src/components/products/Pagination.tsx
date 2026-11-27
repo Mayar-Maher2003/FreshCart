@@ -16,7 +16,7 @@ function pageList(current: number, total: number): (number | null)[] {
 }
 
 const item = cn(
-  "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-sm font-medium transition-colors",
+  "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-sm font-medium transition-ui",
   focusRing,
 );
 

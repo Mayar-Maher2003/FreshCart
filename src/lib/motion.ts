@@ -2,6 +2,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type Lenis from "lenis";
+import { useSyncExternalStore } from "react";
 
 /**
  * Shared motion setup: GSAP + ScrollTrigger, the Lenis instance, and the
@@ -26,6 +27,20 @@ export const DESKTOP = "(min-width: 768px)";
 
 export function prefersReducedMotion() {
   return typeof window === "undefined" || window.matchMedia(REDUCED_MOTION).matches;
+}
+
+const subscribeReducedMotion = (onChange: () => void) => {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
+/**
+ * Live reduced-motion preference. The server (and hydration) assume reduced
+ * motion, so the static version renders first and motion starts after.
+ */
+export function useReducedMotion() {
+  return useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => true);
 }
 
 export function revealDistance() {

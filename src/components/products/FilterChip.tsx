@@ -6,7 +6,7 @@ import { cn, focusRing } from "@/lib/cn";
 
 export const chipClass = (active: boolean) =>
   cn(
-    "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors",
+    "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-ui",
     focusRing,
     active
       ? "border-primary bg-sage-light text-primary"

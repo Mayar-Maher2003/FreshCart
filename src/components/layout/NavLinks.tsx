@@ -42,11 +42,17 @@ function Links({ variant, onNavigate, location }: NavLinksProps & { location: Lo
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "block rounded-md font-medium transition-colors",
+                "block rounded-md font-medium transition-ui",
                 focusRing,
                 active ? "text-primary" : "text-text hover:text-primary",
                 isRow
-                  ? cn("px-3 py-2 text-sm", active && "bg-sage-light")
+                  ? cn(
+                      "px-3 py-2 text-sm",
+                      active && "bg-sage-light",
+                      // Over the home hero: ivory, glass for hover and the current page.
+                      "over-hero:text-background over-hero:hover:bg-surface/15",
+                      active && "over-hero:bg-surface/15",
+                    )
                   : cn("px-4 py-3 text-base hover:bg-sage-light", active && "bg-sage-light"),
               )}
             >

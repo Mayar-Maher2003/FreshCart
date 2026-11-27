@@ -171,7 +171,7 @@ function runCartRequest(request: () => Promise<ActionResult<CartItem[]>>) {
       return;
     }
     if (result && !result.ok && result.unauthorized) return endSession(false);
-    showToast("We couldn't update your cart. Please try again.");
+    showToast("Couldn't update your cart", { kind: "error", srText: "Please try again." });
     await reloadAccount();
   });
 }
@@ -329,7 +329,7 @@ export function removeFromWishlist(productId: string) {
 function rollbackWishlist(before: WishlistItem[], unauthorized?: boolean) {
   if (unauthorized) return endSession(false);
   if (mode === "account") wishlist.setAccount(before);
-  showToast("We couldn't update your wishlist. Please try again.");
+  showToast("Couldn't update your wishlist", { kind: "error", srText: "Please try again." });
 }
 
 /* -------------------------------- Session -------------------------------- */
@@ -382,7 +382,7 @@ async function activateAccount(name: string) {
 
   if (localCart.length === 0 && localWishlist.length === 0) {
     await reloadAccount();
-    if (welcome) showToast(welcomeText(welcome.kind, name));
+    if (welcome) showToast(welcomeText(welcome.kind, name), { kind: "success", srText: "Your cart is saved." });
     return;
   }
 
@@ -396,7 +396,7 @@ async function activateAccount(name: string) {
     if (result?.unauthorized) return endSession(false);
     // Nothing is lost: local copies stay and we try again on the next visit.
     await reloadAccount();
-    showToast("We couldn't save your cart to your account yet. We'll try again.");
+    showToast("Couldn't save your cart yet", { kind: "error", srText: "We'll try again on your next visit." });
     return;
   }
 
@@ -409,21 +409,24 @@ async function activateAccount(name: string) {
   wishlist.local.write(localWishlist.filter((i) => failedWishlist.includes(i.productId)));
 
   if (failedCart.length || failedWishlist.length) {
-    showToast("Some items couldn't be saved yet. We'll try again.");
+    showToast("Some items weren't saved yet", { kind: "error", srText: "We'll try again on your next visit." });
   } else if (unavailable.length) {
-    showToast(
-      `${welcome ? welcomeText(welcome.kind, name) + " " : ""}${unavailable.length === 1 ? "1 item is" : `${unavailable.length} items are`} out of stock and wasn't added.`,
-      { label: "View cart", href: "/cart" },
-      5000,
-    );
+    if (welcome) showToast(welcomeText(welcome.kind, name), { kind: "success", srText: "Your cart is saved." });
+    showToast(unavailable.length === 1 ? "1 item was out of stock" : `${unavailable.length} items were out of stock`, {
+      kind: "info",
+      srText: "and wasn't added to your cart.",
+      action: { label: "View cart", href: "/cart" },
+      duration: 5000,
+    });
   } else if (welcome) {
-    showToast(welcomeText(welcome.kind, name), { label: "View cart", href: "/cart" });
+    showToast(welcomeText(welcome.kind, name), { kind: "success", srText: "Your cart is saved." });
   }
 }
 
+/** Short pill label: "Welcome back, Sara". */
 function welcomeText(kind: "login" | "signup", name: string) {
   const first = name.split(" ")[0];
-  return kind === "signup" ? `Welcome, ${first}. Your cart is saved.` : `Welcome back, ${first}. Your cart is saved.`;
+  return kind === "signup" ? `Welcome, ${first}` : `Welcome back, ${first}`;
 }
 
 /**
@@ -443,7 +446,7 @@ async function endSession(explicit: boolean) {
   }
   setSession({ status: "guest" });
   await signOutAction().catch(() => {});
-  if (explicit) showToast("You've been logged out");
+  if (explicit) showToast("You've been logged out", { kind: "success" });
 }
 
 export function logOut() {

@@ -157,8 +157,20 @@ function QuickViewContent({
   );
 }
 
-/** Eye button + Quick View dialog. The dialog is only mounted once opened. */
-export default function QuickView({ preview, className }: { preview: QuickViewPreview; className?: string }) {
+/**
+ * Quick View button + dialog. The dialog is only mounted once opened.
+ * trigger "icon": round eye button (touch, under the heart).
+ * trigger "pill": glass "Quick view" pill over the image (desktop hover).
+ */
+export default function QuickView({
+  preview,
+  className,
+  trigger = "icon",
+}: {
+  preview: QuickViewPreview;
+  className?: string;
+  trigger?: "icon" | "pill";
+}) {
   const [open, setOpen] = useState(false);
   // 0 = never opened (dialog not mounted). Bumped on each open to reset the content.
   const [session, setSession] = useState(0);
@@ -188,15 +200,19 @@ export default function QuickView({ preview, className }: { preview: QuickViewPr
       <button
         type="button"
         onClick={openDialog}
-        aria-label="Quick view"
+        aria-label={trigger === "icon" ? "Quick view" : undefined}
         aria-haspopup="dialog"
         className={cn(
-          "flex items-center justify-center rounded-full bg-surface text-text shadow-sm transition-[color,opacity,scale] duration-(--duration-base) ease-out hover:text-primary motion-safe:active:scale-95",
+          "flex items-center justify-center rounded-full transition-ui duration-(--duration-base) ease-out motion-safe:active:scale-95",
+          trigger === "icon"
+            ? "bg-surface text-text shadow-sm hover:text-primary"
+            : "h-9 gap-1.5 bg-text/45 px-3.5 text-xs font-semibold text-background ring-1 ring-surface/25 backdrop-blur-md hover:bg-text/60",
           focusRing,
           className,
         )}
       >
-        <Eye aria-hidden="true" className="size-4.5" />
+        <Eye aria-hidden="true" className={trigger === "icon" ? "size-4.5" : "size-4"} />
+        {trigger === "pill" && "Quick view"}
       </button>
 
       {session > 0 && (

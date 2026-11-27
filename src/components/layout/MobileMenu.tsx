@@ -4,18 +4,18 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Heart, LogOut, Menu, Package, User, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { cn, focusRing } from "@/lib/cn";
+import { cn, focusRing, overHeroIcon } from "@/lib/cn";
 import { logOut, useSession } from "@/lib/store";
 import { getLenis } from "@/lib/motion";
 import { PROTECTED_PATHS } from "./AccountMenu";
 import NavLinks from "./NavLinks";
 
 const iconButton = cn(
-  "rounded-full p-2.5 text-text transition-colors hover:bg-sage-light hover:text-primary",
+  "rounded-full p-2.5 text-text transition-ui hover:bg-sage-light hover:text-primary",
   focusRing,
 );
 const menuLink = cn(
-  "flex items-center gap-3 rounded-md px-4 py-3 font-medium text-text transition-colors hover:bg-sage-light hover:text-primary",
+  "flex items-center gap-3 rounded-md px-4 py-3 font-medium text-text transition-ui hover:bg-sage-light hover:text-primary",
   focusRing,
 );
 
@@ -64,7 +64,7 @@ export default function MobileMenu() {
         aria-label="Open menu"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className={cn(iconButton, "lg:hidden")}
+        className={cn(iconButton, overHeroIcon, "lg:hidden")}
       >
         <Menu aria-hidden="true" className="size-6" />
       </button>

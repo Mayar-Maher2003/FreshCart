@@ -56,7 +56,7 @@ export default function Input({
           aria-describedby={describedBy}
           className={cn(
             "h-11 w-full rounded-md border border-border bg-surface px-4 text-base text-text",
-            "placeholder:text-text-muted transition-colors duration-(--duration-fast)",
+            "placeholder:text-text-muted transition-ui duration-(--duration-fast)",
             "hover:border-sage outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
             "disabled:cursor-not-allowed disabled:opacity-60",
             "aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/20",

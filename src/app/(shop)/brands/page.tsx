@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import BrandLogo from "@/components/BrandLogo";
+import { Eyebrow } from "@/components/SectionHeader";
 import Container from "@/components/ui/Container";
 import { getBrands } from "@/lib/api";
 import PageTransition from "@/components/motion/PageTransition";
@@ -13,6 +14,7 @@ export default async function BrandsPage() {
   return (
     <PageTransition>
       <Container className="py-8">
+        <Eyebrow className="mb-2">Trusted</Eyebrow>
         <h1 className="mb-2 text-3xl md:text-4xl">Brands</h1>
         <p className="mb-8 text-text-muted">Shop your favorite brands.</p>
 

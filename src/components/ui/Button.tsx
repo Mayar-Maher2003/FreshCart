@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
-import { LoaderCircle } from "lucide-react";
 import { cn, focusRing } from "@/lib/cn";
+import Spinner from "./Spinner";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -29,7 +29,7 @@ export function buttonStyles({
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
   return cn(
     "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium",
-    "transition-[color,background-color,border-color,scale] duration-(--duration-base) ease-out",
+    "transition-ui duration-(--duration-base) ease-out",
     "motion-safe:active:scale-98 disabled:pointer-events-none disabled:opacity-50",
     focusRing,
     variants[variant],
@@ -62,7 +62,7 @@ export default function Button({
       className={buttonStyles({ variant, size, className })}
       {...props}
     >
-      {loading && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+      {loading && <Spinner />}
       {children}
     </button>
   );

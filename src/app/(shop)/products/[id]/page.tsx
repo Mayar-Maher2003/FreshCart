@@ -107,7 +107,7 @@ async function Related({ categoryId, excludeId }: { categoryId: string; excludeI
 
   return (
     <section>
-      <SectionHeader title="You may also like" href={productsHref({ category: categoryId })} />
+      <SectionHeader eyebrow="More to love" title="You may also like" href={productsHref({ category: categoryId })} />
       <ProductGrid products={products} />
     </section>
   );

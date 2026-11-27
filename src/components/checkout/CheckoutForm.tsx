@@ -41,7 +41,7 @@ function ChoiceCard({
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors",
+        "flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-ui",
         "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
         checked ? "border-primary bg-sage-light" : "border-border bg-surface hover:border-sage",
       )}
@@ -57,7 +57,7 @@ function ChoiceCard({
       <span
         aria-hidden="true"
         className={cn(
-          "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+          "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-ui",
           checked ? "border-primary" : "border-border",
         )}
       >

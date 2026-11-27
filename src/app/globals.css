@@ -13,6 +13,8 @@
      text-muted / background      5.2   text-muted / sage-light      5.0
      text-muted / surface         5.9   on-danger / danger           6.9
      danger / background          6.1   text / sage-hover            5.7
+   Footer (sage-light): primary 10.5, text-muted 5.0, text 11.9
+     primary / background (ivory)      11.0   (eyebrow labels on light)
    Do NOT use: white text on sage (fails), text-muted on sage (2.9).
    ===================================================================== */
 
@@ -46,6 +48,23 @@
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-slow: 300ms;
+  --ease-soft: cubic-bezier(0.25, 0.8, 0.4, 1); /* a soft ease-out for state changes */
+  /* What changes smoothly on hover/focus/state (never layout properties). */
+  /* Written out in full on purpose: the CSS build inlines nested var() lists
+     and dropped the inner one, which left `transition-property` invalid (= all). */
+  --transition-colors: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
+  --transition-calm: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, opacity;
+  --transition-ui: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, opacity, transform, translate, scale, rotate;
+}
+
+/* Header over the home hero, until the page scrolls past 80px (see "Header over the hero" below). */
+@custom-variant over-hero (html.hero-header:not(.header-scrolled) &);
+
+/* Short viewports (e.g. laptops around 650px tall, phones in landscape): tighter hero spacing. */
+@custom-variant short {
+  @media (max-height: 699px) {
+    @slot;
+  }
 }
 
 @theme inline {
@@ -102,6 +121,9 @@
   --shadow-sm: 0 1px 2px rgb(0 61 40 / 0.05), 0 1px 3px rgb(0 61 40 / 0.04);
   --shadow-md: 0 4px 12px rgb(0 61 40 / 0.07), 0 2px 4px rgb(0 61 40 / 0.04);
   --shadow-lg: 0 12px 32px rgb(0 61 40 / 0.1), 0 4px 8px rgb(0 61 40 / 0.05);
+  /* Product cards: resting, and lifted on hover (larger, softer: closer to the user). */
+  --shadow-card: 0 2px 4px rgb(0 61 40 / 0.04), 0 8px 20px rgb(0 61 40 / 0.07);
+  --shadow-card-hover: 0 8px 16px rgb(0 61 40 / 0.05), 0 24px 48px rgb(0 61 40 / 0.13);
 
   /* Spacing: Tailwind's 4px scale (p-4 = 16px) + page width */
   --spacing: 0.25rem;
@@ -159,6 +181,62 @@
     100% { transform: scale(1); }
   }
 
+  /* Pop-up pills (Toaster). Desktop: pulled in from the right edge with a soft
+     overshoot; mobile: down from the top edge. They leave the way they came.
+     The row they sit in grows and closes, so the stack shifts smoothly.
+     Exit (260ms) + gap closing (160ms delay) = TOAST_EXIT_MS in lib/toast. */
+  --animate-toast-in-right: toast-in-right 560ms cubic-bezier(0.25, 0.8, 0.4, 1) both;
+  --animate-toast-in-down: toast-in-down 520ms cubic-bezier(0.25, 0.8, 0.4, 1) both;
+  --animate-toast-out-right: toast-out-right 260ms cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-toast-out-up: toast-out-up 260ms cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-toast-row-in: toast-row-in var(--duration-slow) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @keyframes toast-in-right {
+    0% { transform: translateX(calc(100% + 2.5rem)); opacity: 0; }
+    20% { opacity: 1; }
+    65% { transform: translateX(-6px); }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes toast-in-down {
+    0% { transform: translateY(calc(-100% - var(--toast-top, 5rem))); opacity: 0; }
+    20% { opacity: 1; }
+    65% { transform: translateY(4px); }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes toast-out-right {
+    to { transform: translateX(calc(100% + 2.5rem)); opacity: 0; }
+  }
+  @keyframes toast-out-up {
+    to { transform: translateY(calc(-100% - var(--toast-top, 5rem))); opacity: 0; }
+  }
+  @keyframes toast-row-in {
+    from { grid-template-rows: 0fr; padding-bottom: 0; }
+  }
+
+  /* Top bar ticker: two identical halves, so -50% loops seamlessly. */
+  --animate-ticker: ticker 60s linear infinite;
+  @keyframes ticker {
+    to { transform: translateX(-50%); }
+  }
+
+  /* Search dropdown: soft fade + small slide down. */
+  --animate-drop-in: drop-in var(--duration-base) cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes drop-in {
+    from { opacity: 0; transform: translateY(-0.25rem); }
+  }
+
+  /* Hero "Scroll" cue: a short line drifting down inside a thin track. */
+  --animate-scroll-cue: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  @keyframes scroll-cue {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(200%); }
+  }
+
+  /* Small button spinner. */
+  --animate-spinner: spinner 0.9s linear infinite;
+  @keyframes spinner {
+    to { transform: rotate(360deg); }
+  }
+
   /* Motion: transition-* utilities default to the base duration */
   --default-transition-duration: var(--duration-base);
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -187,12 +265,30 @@
     color: var(--text);
   }
 
+  /* Every interactive element changes state smoothly: colors, background,
+     border, shadow (so focus rings fade in too), opacity and transforms.
+     Never layout properties. :where() = zero specificity, so a component's
+     own transition utility still wins (use `transition-ui` for the same set). */
+  :where(a, button, input, select, textarea, summary, label, [role="button"], [role="option"], [role="menuitem"], [tabindex]) {
+    transition-property: var(--transition-ui);
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-soft);
+  }
+
+  /* Links that GSAP fades/moves in (hero text, scroll reveals): GSAP owns
+     opacity and transform there, so CSS only smooths colors and the ring. */
+  :where([data-hero-item], [data-reveal] > *, [data-reveal="item"]) {
+    transition-property: var(--transition-colors);
+  }
+
+  /* Reduced motion: no animations and no movement, but color, shadow and
+     opacity changes still fade (they don't move anything). */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+      transition-property: var(--transition-calm) !important;
     }
   }
 
@@ -200,6 +296,14 @@
   [id] {
     scroll-margin-top: var(--anchor-offset, 8rem);
   }
+}
+
+/* The same smooth state change as interactive elements (base layer), for
+   anything else that changes on hover or state: cards, frames, chips, icons. */
+@utility transition-ui {
+  transition-property: var(--transition-ui);
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-soft);
 }
 
 /* =====================================================================
@@ -217,6 +321,116 @@ html.motion [data-reveal="group"] > :not([data-reveal-skip]) {
 
 @keyframes reveal-failsafe {
   to { opacity: 1; }
+}
+
+/* =====================================================================
+   Header over the hero (home only; components/hero/Hero.tsx)
+   `html.hero-header` is set by the inline head script on "/" and by the
+   hero while it's mounted. The header is fixed over the full-screen image
+   and transparent; past 80px (`html.header-scrolled`, HeaderScroll) it turns
+   into the normal solid header (the white fades in on ::before). Items
+   inside the header opt in with the `over-hero:` variant (ivory text, glass
+   search), so menus and dropdowns keep their normal colors.
+   Never put a backdrop-filter or transform on the header itself: it would
+   trap the fixed mobile menu inside the header's box.
+   ===================================================================== */
+[data-site-header] {
+  transition:
+    background-color var(--duration-slow) ease-out,
+    border-color var(--duration-slow) ease-out;
+}
+[data-site-header]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  /* Fully solid, like the header on other pages: at 95% dark text
+     scrolling underneath still showed through. */
+  background-color: var(--surface);
+  transition: opacity var(--duration-slow) ease-out;
+  pointer-events: none;
+}
+html.hero-header [data-site-header] {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  background-color: transparent;
+}
+html.hero-header:not(.header-scrolled) [data-site-header] {
+  border-color: transparent;
+}
+html.hero-header.header-scrolled [data-site-header]::before {
+  opacity: 1;
+}
+
+/* =====================================================================
+   Product card "pop out" (components/product/TiltCard.tsx)
+   Desktop with motion only: lifts 8px, scales to 1.03, tilts up to 4deg
+   toward the cursor (--tilt-x/--tilt-y). The shadows are Tailwind utilities
+   on the card (shadow-card, hover:shadow-card-hover), so they combine with
+   the focus ring.
+   ===================================================================== */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tilt-card {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition:
+      transform var(--duration-slow) ease-out,
+      box-shadow var(--duration-slow) ease-out;
+  }
+  .tilt-card:hover {
+    z-index: 10;
+    transform: perspective(900px) translateY(-8px) scale(1.03) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+}
+
+/* =====================================================================
+   Brand loader (components/ui/BrandLoader.tsx)
+   The basket outline draws itself, then undraws, in a slow loop. Every
+   stroke of the icon is shorter than 30 units, so a 30/30 dash hides and
+   shows each one fully.
+   ===================================================================== */
+.brand-loader svg > * {
+  stroke-dasharray: 30 30;
+  animation: basket-draw 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes basket-draw {
+  0% { stroke-dashoffset: 30; }
+  45%, 60% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -30; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader svg > * {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* =====================================================================
+   Intro preloader (components/motion/IntroLoader.tsx)
+   Shown only when the inline head script sets `html.intro` (first visit of
+   the session, JS on, no reduced motion). The failsafe hides it after
+   1.2s even if JS never runs again.
+   ===================================================================== */
+[data-intro] {
+  display: none;
+}
+html.intro [data-intro] {
+  display: flex;
+  animation: intro-out 300ms ease-in 1.2s forwards;
+}
+html.intro [data-intro] > * {
+  /* The logo appears softly, so a very short intro is just a calm fade. */
+  animation: fade-in 300ms ease-out 120ms both;
+}
+html.intro-done [data-intro] {
+  animation: intro-out 300ms ease-in forwards;
+}
+
+@keyframes intro-out {
+  to { opacity: 0; visibility: hidden; }
 }
 
 /* =====================================================================

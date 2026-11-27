@@ -13,6 +13,7 @@
 //   - The `keyword` filter returns nothing, so text search is done here.
 
 import { cacheLife, cacheTag } from "next/cache";
+import { normalizeTerm, searchText, toSearchItem, type SearchItem } from "./search";
 import type {
   Brand,
   Category,
@@ -203,19 +204,14 @@ export async function getProducts(query: ProductQuery = {}): Promise<ListRespons
     sort,
   };
 
-  const term = keyword?.trim().toLowerCase();
+  const term = normalizeTerm(keyword ?? "");
   if (!term) {
     return apiFetch<ListResponse<Product>>("/products", { ...filters, page, limit });
   }
 
-  // Text search over ALL matching products, then paginate here.
+  // Text search over ALL matching products, then paginate here (rules in lib/search).
   const all = await fetchAll<Product>("/products", filters);
-  const matches = all.data.filter((p) =>
-    [p.title, p.description, p.brand?.name, p.category?.name, ...p.subcategory.map((s) => s.name)]
-      .join(" ")
-      .toLowerCase()
-      .includes(term),
-  );
+  const matches = all.data.filter((p) => searchText(p).includes(term));
   const numberOfPages = Math.ceil(matches.length / limit);
 
   return {
@@ -229,6 +225,15 @@ export async function getProducts(query: ProductQuery = {}): Promise<ListRespons
     },
     data: matches.slice((page - 1) * limit, page * limit),
   };
+}
+
+/** Every product as a small search row, for the header's instant search. */
+export async function getSearchIndex(): Promise<SearchItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+  const all = await fetchAll<Product>("/products");
+  return all.data.map(toSearchItem);
 }
 
 export async function getProduct(productId: string) {

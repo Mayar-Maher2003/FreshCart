@@ -70,7 +70,7 @@ function CartRow({ item, change }: { item: CartItem; change?: ItemChange }) {
             type="button"
             onClick={() => remove(item.productId)}
             aria-label={`Remove ${item.title}`}
-            className={cn("shrink-0 rounded-full p-2 text-text-muted transition-colors hover:bg-sage-light hover:text-danger", focusRing)}
+            className={cn("shrink-0 rounded-full p-2 text-text-muted transition-ui hover:bg-sage-light hover:text-danger", focusRing)}
           >
             <Trash2 aria-hidden="true" className="size-4.5" />
           </button>

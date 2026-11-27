@@ -20,7 +20,7 @@ export default function QuantityStepper({
   label?: string;
 }) {
   const button = cn(
-    "flex items-center justify-center rounded-full text-text transition-colors hover:bg-sage-light hover:text-primary disabled:pointer-events-none disabled:opacity-40",
+    "flex items-center justify-center rounded-full text-text transition-ui hover:bg-sage-light hover:text-primary disabled:pointer-events-none disabled:opacity-40",
     size === "sm" ? "size-9" : "size-11",
     focusRing,
   );

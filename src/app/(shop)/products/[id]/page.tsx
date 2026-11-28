@@ -135,9 +135,10 @@ export default async function ProductPage({ params }: Props) {
             ]}
           />
 
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              {/* Inside the sticky wrapper, so its transform never affects sticking */}
+          {/* Below lg: one centered column (36rem). Desktop: two columns. */}
+          <div className="grid w-full gap-8 md:mx-auto md:max-w-xl lg:max-w-none lg:grid-cols-2 lg:gap-14">
+            {/* Desktop: the square is capped so the gallery and its thumbnails fit the viewport. */}
+            <div className="lg:w-[min(100%,calc(100svh-15rem))]">
               <Reveal immediate>
                 <Gallery images={images} title={title} />
               </Reveal>
